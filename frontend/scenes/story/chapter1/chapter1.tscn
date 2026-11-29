@@ -1,0 +1,55 @@
+[gd_scene format=3 uid="uid://bg1vtit4se6js"]
+
+[ext_resource type="Script" uid="uid://eyg4ggjra7rx" path="res://scenes/story/chapter.gd" id="1_4wjdh"]
+[ext_resource type="Texture2D" uid="uid://cq0urxiugsuc5" path="res://assets/dark_background.svg" id="2_vynn6"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="3_xwhd8"]
+[ext_resource type="Texture2D" uid="uid://p0xy251te8ig" path="res://assets/innerxp.png" id="4_mp3gf"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_6rob7"]
+texture = ExtResource("4_mp3gf")
+expand_margin_left = 50.0
+expand_margin_top = 50.0
+expand_margin_right = 50.0
+expand_margin_bottom = 50.0
+
+[node name="Chapter" type="Control" unique_id=1987905841]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_4wjdh")
+level_key = 1
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=1867019193]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -62.0
+offset_right = 62.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_vynn6")
+
+[node name="Label" type="Label" parent="." unique_id=1586142316]
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -259.0
+offset_top = -204.0
+offset_right = 259.0
+offset_bottom = 204.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("3_xwhd8")
+theme_override_font_sizes/font_size = 50
+theme_override_styles/normal = SubResource("StyleBoxTexture_6rob7")
+text = "Chapter one
+The First Affair"
+horizontal_alignment = 1
+vertical_alignment = 1

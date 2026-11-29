@@ -102,7 +102,7 @@ func number(value: Variant) -> bool:
 func valid_account(data: Variant) -> bool:
 	if not data is Dictionary or not data.get("display_name") is String or not data.get("email") is String:
 		return false
-	for key in ["id", "level", "experience", "free_currency", "paid_currency", "completed_battles"]:
+	for key in ["id", "level", "experience", "free_currency", "paid_currency"]:
 		if not number(data.get(key)):
 			return false
 	return data.id > 0
