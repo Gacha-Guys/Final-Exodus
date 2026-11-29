@@ -1,4 +1,4 @@
-extends Control
+extends CanvasLayer
 
 var itemButton = preload("res://ui/itembutton.tscn")
 var texture = preload("res://assets/gem.png") # Remove this with actual implementation

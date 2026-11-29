@@ -5,6 +5,7 @@ extends Control
 const scene_dict := {
 	"Shop": preload("res://scenes/shop/shop.tscn"),
 	"Home": preload("res://scenes/hub/hub_popup.tscn"),
+	"Items": preload("res://scenes/inventory/inventory.tscn"),
 	"": null,
 }
 

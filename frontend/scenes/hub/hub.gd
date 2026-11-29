@@ -16,6 +16,7 @@ func _ready() -> void:
 		"Home": %HomeButton,
 		"Summon": %SummonButton,
 		"Units": %UnitsButton,
+		"Items": %InventoryButton
 	}
 	
 	for p in popup_dict:

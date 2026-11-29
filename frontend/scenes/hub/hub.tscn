@@ -95,69 +95,54 @@ grow_horizontal = 2
 grow_vertical = 2
 stretch_mode = 5
 
-[node name="HomeButton" parent="." unique_id=1300157542 instance=ExtResource("9_4oyfp")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
+[node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=685817289]
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
 anchor_top = 1.0
 anchor_right = 0.5
-offset_left = 3.0
+anchor_bottom = 1.0
+offset_left = -308.0
 offset_top = -120.0
-offset_right = 123.0
-offset_bottom = 0.0
+offset_right = 308.0
+grow_horizontal = 2
 grow_vertical = 0
-icon_texture = ExtResource("10_lcd1r")
-text = "Home"
+theme_override_constants/separation = -3
 
-[node name="SummonButton" parent="." unique_id=1864429419 instance=ExtResource("9_4oyfp")]
+[node name="ShopButton" parent="HBoxContainer" unique_id=70434992 instance=ExtResource("9_4oyfp")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-offset_left = 123.0
-offset_top = -120.0
-offset_right = 243.0
-offset_bottom = 0.0
-grow_vertical = 0
-icon_texture = ExtResource("10_lcd1r")
-text = "Summon"
-
-[node name="ShopButton" parent="." unique_id=70434992 instance=ExtResource("9_4oyfp")]
-unique_name_in_owner = true
-custom_minimum_size = Vector2(120, 120)
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-offset_left = -237.0
-offset_top = -120.0
-offset_right = -117.0
-offset_bottom = 0.0
-grow_vertical = 0
+layout_mode = 2
 icon_texture = ExtResource("10_lcd1r")
 text = "Shop"
 
-[node name="UnitsButton" parent="." unique_id=89417266 instance=ExtResource("9_4oyfp")]
+[node name="SummonButton" parent="HBoxContainer" unique_id=1864429419 instance=ExtResource("9_4oyfp")]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
-layout_mode = 1
-anchors_preset = 7
-anchor_left = 0.5
-anchor_top = 1.0
-anchor_right = 0.5
-offset_left = -117.0
-offset_top = -120.0
-offset_right = 3.0
-offset_bottom = 0.0
-grow_vertical = 0
+layout_mode = 2
+icon_texture = ExtResource("10_lcd1r")
+text = "Summon"
+
+[node name="HomeButton" parent="HBoxContainer" unique_id=1300157542 instance=ExtResource("9_4oyfp")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+icon_texture = ExtResource("10_lcd1r")
+text = "Home"
+
+[node name="UnitsButton" parent="HBoxContainer" unique_id=89417266 instance=ExtResource("9_4oyfp")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
 icon_texture = ExtResource("10_lcd1r")
 text = "Units"
+
+[node name="InventoryButton" parent="HBoxContainer" unique_id=1121804715 instance=ExtResource("9_4oyfp")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+icon_texture = ExtResource("10_lcd1r")
+text = "Items"
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1799365879]
 layout_mode = 1

@@ -49,7 +49,7 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("3_xwhd8")
 theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxTexture_6rob7")
-text = "Chapter 1
-The Beginning"
+text = "Chapter one
+The First Affair"
 horizontal_alignment = 1
 vertical_alignment = 1
