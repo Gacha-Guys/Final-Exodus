@@ -136,7 +136,10 @@ func _ready() -> void:
 	disableGroup(u1)
 	disableGroup(u2)
 	disableGroup(u3)
-	await battleEngine.startBattle(1)
+	if not PlayerData.level:
+		print("blow it up")
+		return
+	await battleEngine.startBattle(PlayerData.level)
 	print("Ready!")
 	enableGroup(u1)
 	enableGroup(u2)

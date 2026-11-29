@@ -10,7 +10,7 @@ var held := false
 		if has_node("buttonLabel"):
 			%buttonLabel.text = text
 	
-@export var font_size: int:
+@export var font_size: int = 20:
 	set(value):
 		font_size = value
 		if is_node_ready():

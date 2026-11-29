@@ -14,6 +14,7 @@ var user_id := 0
 var paid_currency := 0
 var free_currency := 0
 var has_gamepass := false
+var level: int
 
 func _ready() -> void:
 	GameSession.account_changed.connect(sync_account)
@@ -61,3 +62,7 @@ func signup(email: String, name: String, password: String, dob: String = "") -> 
 		signup_succeeded.emit()
 	else:
 		signup_failed.emit(result.get("error", "Unexpected registration response."))
+
+
+func set_level(l: int):
+	level = l

@@ -52,9 +52,3 @@ func replace_popup(scene: PackedScene, popup_key: String, popup_dict: Dictionary
 	current_popup_key = popup_key
 	
 	return popup
-func enter_battle() -> void:
-	if GameSession.token.is_empty():
-		GameSession.notice = "Log in to start or resume a battle."
-		get_tree().change_scene_to_file("res://scenes/account/title_screen.tscn")
-		return
-	get_tree().change_scene_to_file("res://scenes/battlev2/battlev2.tscn")

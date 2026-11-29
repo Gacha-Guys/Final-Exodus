@@ -14,6 +14,7 @@ var account_request_pending := false
 func _ready() -> void:
 	$BattleButton.pressed.connect(enter_battle)
 	$SettingsButton.pressed.connect(open_account_settings)
+	%StoryButton.pressed.connect(_open_story_select)
 	if not GameSession.token.is_empty():
 		await PlayerData.getCurrency(PlayerData.user_id)
 
@@ -97,5 +98,9 @@ func enter_battle() -> void:
 		GameSession.notice = "Log in to start or resume a battle."
 		get_tree().change_scene_to_file("res://scenes/account/title_screen.tscn")
 		return
-	get_tree().change_scene_to_file("res://scenes/battle/team_battle.tscn")
+	#emit a signal carrying the level key
+	get_tree().change_scene_to_file("res://scenes/battlev2/battlev2.tscn")
 	
+
+func _open_story_select() -> void:
+	get_tree().change_scene_to_file("res://scenes/story/story_select.tscn")

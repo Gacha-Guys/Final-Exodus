@@ -11,6 +11,7 @@ bg_color = Color(0.39688924, 0.39688927, 0.3968891, 1)
 script = ExtResource("1_we3o1")
 
 [node name="StoryButton" type="Button" parent="." unique_id=374703640]
+unique_name_in_owner = true
 offset_left = 470.0
 offset_top = 937.0
 offset_right = 646.5
