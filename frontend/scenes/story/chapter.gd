@@ -1,10 +1,15 @@
 extends Control
 
-var pages: Array[PackedScene] = [
-	preload("res://scenes/story/chapter1/page1.tscn"),
-	preload("res://scenes/story/chapter1/page2.tscn")
+var pages: Array[String] = [
+	"Once upon a time there lived a man in a leather jacket.",
+	"His swag was unmatched and his wallet was full.",
+	"He was CEO and loved by all.",
+	"But that was the problem.",
+	"He was loved a little too much.",
+	"And so begins the FIRST AFFAIR"
 ]
 
+var page_scene = preload("res://scenes/story/story_page.tscn")
 var page_index: int = 0
 var page: Control
 
@@ -25,11 +30,11 @@ func _ready() -> void:
 func _gui_input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		if event.is_pressed():
-			page = pages[page_index].instantiate()
+			page = page_scene.instantiate()
 			add_child(page)
 			var button := page.get_node("%Next")
 			button.pressed.connect(_next_page)
-			page_index = page_index + 1
+			_next_page()
 			#wait for next button press
 
 func set_page_index(i: int) -> void:
@@ -37,14 +42,13 @@ func set_page_index(i: int) -> void:
 
 
 func _next_page():
-	page.queue_free()
+	var content = page.get_node("%Content")
 	if page_index < pages.size():
-		page = pages[page_index].instantiate()
-		add_child(page)
-		var button := page.get_node("%Next")
-		button.pressed.connect(_next_page)
+		content.text = pages[page_index]
 		page_index = page_index + 1
 	else:
+		page_index = 0
+		content.text = ""
 		enter_battle()
 
 

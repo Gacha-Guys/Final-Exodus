@@ -2,7 +2,6 @@
 
 [ext_resource type="Texture2D" uid="uid://jw78ok5xr2th" path="res://assets/itembutton.svg" id="1_igym1"]
 [ext_resource type="Script" uid="uid://dudptrfbtx51i" path="res://ui/scripts/itembutton.gd" id="1_sbdxc"]
-[ext_resource type="Texture2D" uid="uid://bftvhvxgdxd3t" path="res://assets/gem.png" id="2_sbdxc"]
 [ext_resource type="LabelSettings" uid="uid://byv37bjldsska" path="res://ui/button_font.tres" id="3_cpqmd"]
 
 [node name="Itembutton" type="Control" unique_id=1040889054]
@@ -45,7 +44,6 @@ theme_override_constants/margin_bottom = 24
 
 [node name="TextureRect" type="TextureRect" parent="NinePatchRect/MarginContainer" unique_id=969823803]
 layout_mode = 2
-texture = ExtResource("2_sbdxc")
 expand_mode = 1
 stretch_mode = 5
 
@@ -57,7 +55,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "ItemName x1"
+text = "ItemName x0"
 label_settings = ExtResource("3_cpqmd")
 horizontal_alignment = 1
 vertical_alignment = 2

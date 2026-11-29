@@ -5,13 +5,23 @@
 [node name="Inventory" type="CanvasLayer" unique_id=860526813]
 script = ExtResource("1_msrby")
 
-[node name="ScrollContainer" type="ScrollContainer" parent="." unique_id=438328330]
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=325869981]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_bottom = -120.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/margin_left = 98
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 98
+theme_override_constants/margin_bottom = 30
 
-[node name="GridContainer" type="GridContainer" parent="ScrollContainer" unique_id=1622561741]
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer" unique_id=438328330]
+custom_maximum_size = Vector2(524, -1)
 layout_mode = 2
-columns = 5
+
+[node name="ItemGrid" type="GridContainer" parent="MarginContainer/ScrollContainer" unique_id=1622561741]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4

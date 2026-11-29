@@ -97,7 +97,7 @@ func finishTurn() -> Dictionary:
 	#print(response)
 	return result
 
-func syncServer(clientState: Dictionary):
+func syncServer(clientState: Dictionary) -> bool:
 	var payload = {"units": clientState["units"], "enemies": clientState["enemies"]}
 	var response = await GameSession.request("/battles/submit_turn", HTTPClient.METHOD_POST, payload)
 	# set the values to sync up with the server, yes it pretty invalidates the previous thing
@@ -110,6 +110,9 @@ func syncServer(clientState: Dictionary):
 		enemies.append(Unit.new(u))
 	print(response)
 	TURN += 1
+	if enemies[0].health == 0:
+		return true
+	return false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:

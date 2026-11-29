@@ -1,0 +1,127 @@
+[gd_scene format=3 uid="uid://dcm88dq2s0rhi"]
+
+[ext_resource type="Texture2D" uid="uid://cq0urxiugsuc5" path="res://assets/dark_background.svg" id="1_v8scx"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="2_204t1"]
+[ext_resource type="PackedScene" uid="uid://bwm1b6bd5yr8e" path="res://ui/lvlup.tscn" id="3_204t1"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6rob7"]
+bg_color = Color(0.105882354, 0.1764706, 0.33333334, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.8784314, 0.6901961, 0.2901961, 1)
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+shadow_color = Color(0.8784314, 0.6901961, 0.2901961, 1)
+shadow_size = 12
+shadow_offset = Vector2(0.35, 0.35)
+
+[node name="Victory" type="Control" unique_id=1175273243]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=2147255750]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_v8scx")
+
+[node name="MarginContainer" type="MarginContainer" parent="TextureRect" unique_id=1871433505]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 100
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 200
+
+[node name="PanelContainer" type="PanelContainer" parent="TextureRect/MarginContainer" unique_id=296219721]
+custom_minimum_size = Vector2(500, 900)
+custom_maximum_size = Vector2(500, -1)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_6rob7")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TextureRect/MarginContainer/PanelContainer" unique_id=720215360]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="placeholder" type="Container" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=418596457]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="Victory" type="Label" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1537714266]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.8784314, 0.6901961, 0.28627452, 1)
+theme_override_fonts/font = ExtResource("2_204t1")
+theme_override_font_sizes/font_size = 85
+text = "Victory!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="LevelsMargin" type="MarginContainer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1548272133]
+layout_mode = 2
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_right = 40
+
+[node name="Levels" type="PanelContainer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin" unique_id=2055195999]
+layout_mode = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels" unique_id=699412136]
+layout_mode = 2
+theme_override_constants/separation = 57
+
+[node name="Lvlup1" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1008495001 instance=ExtResource("3_204t1")]
+layout_mode = 2
+n = "jensen huang"
+dXP = 55
+lvl = 67
+modualte_bg = true
+top = true
+
+[node name="Lvlup2" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1470541434 instance=ExtResource("3_204t1")]
+layout_mode = 2
+n = "chet slimp"
+dXP = 22
+lvl = 2
+
+[node name="Lvlup3" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1832473872 instance=ExtResource("3_204t1")]
+layout_mode = 2
+n = "lord tuesday"
+dXP = 23
+lvl = 500
+modualte_bg = true
+
+[node name="LvlupPlayer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1196877667 instance=ExtResource("3_204t1")]
+layout_mode = 2
+bottom = true
+
+[node name="RewardsMargin" type="MarginContainer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1219221934]
+layout_mode = 2
+theme_override_constants/margin_left = 50
+theme_override_constants/margin_right = 50
+
+[node name="Rewards" type="PanelContainer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/RewardsMargin" unique_id=1926738823]
+layout_mode = 2
+
+[node name="YouBeat" type="Label" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=272729379]
+custom_maximum_size = Vector2(500, -1)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_204t1")
+theme_override_font_sizes/font_size = 32
+text = "Congratulations, your team beat...."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3

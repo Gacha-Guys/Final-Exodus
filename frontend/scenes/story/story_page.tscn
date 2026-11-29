@@ -29,7 +29,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_mghgr")
 
-[node name="Label" type="Label" parent="." unique_id=2054869838]
+[node name="Content" type="Label" parent="." unique_id=2054869838]
 unique_name_in_owner = true
 custom_maximum_size = Vector2(630, -1)
 layout_mode = 1

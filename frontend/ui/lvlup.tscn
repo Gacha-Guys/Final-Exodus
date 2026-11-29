@@ -1,0 +1,43 @@
+[gd_scene format=3 uid="uid://bwm1b6bd5yr8e"]
+
+[ext_resource type="Script" uid="uid://cw3kxffwn3tt" path="res://ui/scripts/lvlup.gd" id="1_ie14s"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="1_opbml"]
+
+[node name="Lvlup" type="Control" unique_id=1008495001]
+layout_mode = 3
+anchors_preset = 10
+anchor_right = 1.0
+grow_horizontal = 2
+script = ExtResource("1_ie14s")
+
+[node name="BG" type="PanelContainer" parent="." unique_id=2068083504]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(412, 0)
+layout_mode = 0
+offset_right = 40.0
+offset_bottom = 40.0
+
+[node name="MarginContainer" type="MarginContainer" parent="BG" unique_id=279570282]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BG/MarginContainer" unique_id=1454276280]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="BG/MarginContainer/VBoxContainer" unique_id=1106743707]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_opbml")
+theme_override_font_sizes/font_size = 22
+
+[node name="DeltaXP" type="Label" parent="BG/MarginContainer/VBoxContainer" unique_id=1119282689]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_opbml")
+
+[node name="Level" type="Label" parent="BG/MarginContainer" unique_id=1682779297]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_fonts/font = ExtResource("1_opbml")
+theme_override_font_sizes/font_size = 28
+horizontal_alignment = 2

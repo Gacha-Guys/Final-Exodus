@@ -84,8 +84,8 @@ def profile(cursor, user_id):
         raise HTTPException(503, "Account balances unavailable")
     account.update(free_currency=balances["free"], paid_currency=balances["paid"])
     account["gamepass"] = bool(account["gamepass"])
-    cursor.execute("SELECT COUNT(*) AS total FROM DemoBattles WHERE u_id=%s AND JSON_UNQUOTE(JSON_EXTRACT(state,'$.status'))='won'", (user_id,))
-    account["completed_battles"] = cursor.fetchone()["total"]
+    cursor.execute("SELECT I_owned.i_id, I_owned.count, Items.type, Items.on_use, Items.name FROM I_owned INNER JOIN Items ON I_owned.i_id = Items.id WHERE I_owned.u_id=%s", (user_id,))
+    account["items"] = cursor.fetchall()
     return account
 
 

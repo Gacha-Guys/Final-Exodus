@@ -96,7 +96,9 @@ func _on_move_pressed(unit_index: int, move_type: int):
 			await tween.finished
 			$Enemy.play("idle")
 		
-		await battleEngine.syncServer(state["state"])
+		var gameover = await battleEngine.syncServer(state["state"])
+		if gameover:
+			get_tree().change_scene_to_file("res://scenes/battlev2/victory.tscn")
 		enableGroup(u1)
 		enableGroup(u2)
 		enableGroup(u3)

@@ -2,6 +2,7 @@ extends CanvasLayer
 
 
 const AccountSettingsDialog := preload("res://scenes/hub/account_settings_dialog.tscn")
+const CSS := preload("res://scenes/story/story_select.tscn")
 
 var account_dialog: ConfirmationDialog
 var username_input: LineEdit
@@ -103,4 +104,5 @@ func enter_battle() -> void:
 	
 
 func _open_story_select() -> void:
-	get_tree().change_scene_to_file("res://scenes/story/story_select.tscn")
+	var story_select = CSS.instantiate()
+	add_child(story_select)
