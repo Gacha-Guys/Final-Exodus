@@ -14,6 +14,7 @@ class Unit:
     defense: int
     speed: int
     level: int
+    experience: int
     multiplier: float
     move_type: int
     target: int

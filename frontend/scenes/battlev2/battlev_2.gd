@@ -96,9 +96,8 @@ func _on_move_pressed(unit_index: int, move_type: int):
 			await tween.finished
 			$Enemy.play("idle")
 		
-		var gameover = await battleEngine.syncServer(state["state"])
-		if gameover:
-			get_tree().change_scene_to_file("res://scenes/battlev2/victory.tscn")
+		_gameover_check(await battleEngine.syncServer(state["state"]))
+		
 		enableGroup(u1)
 		enableGroup(u2)
 		enableGroup(u3)
@@ -138,10 +137,10 @@ func _ready() -> void:
 	disableGroup(u1)
 	disableGroup(u2)
 	disableGroup(u3)
-	if not PlayerData.level:
+	if not PlayerData.stage:
 		print("blow it up")
 		return
-	await battleEngine.startBattle(PlayerData.level)
+	await battleEngine.startBattle(PlayerData.stage)
 	print("Ready!")
 	enableGroup(u1)
 	enableGroup(u2)
@@ -189,6 +188,53 @@ func _ready() -> void:
 	"""
 
 
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func _gameover_check(phase: GamePhase.Phase) -> void:
+	match phase:
+			GamePhase.Phase.WIN:
+				_onWin()
+			GamePhase.Phase.LOSE:
+				_onLose()
+
+
+
+func _onWin() -> void:
+	print("So I gotta switch the scene to victory and process battle rewards")
+	
+	#process rewards
+	# giveXP returns (name, dXP, lvl) ||| takes in u_id
+			# u_id gives player info along with the team which can be leveled
+	# giveRewards returns items gained (name, id, count) -> for rewards scree
+			# takes u_id and level_key, beam items into u_id and use it by level_key
+	var rewards = await _give_rewards()
+	var dXP = await _giveXP()
+	GameSession.refresh_account()
+
+	#pass values into victory
+	var victory = preload("res://scenes/battlev2/victory.tscn").instantiate()
+	victory.dXP = dXP
+	victory.rewards = rewards
+	victory.enemy_name = battleEngine.get_enemy_name()
+	get_tree().change_scene_to_node(victory)
+
+
+func _onLose() -> void:
+	get_tree().change_scene_to_file("res://scenes/battlev2/defeat.tscn")
+	
+	
+	
+	
+func _giveXP() -> Dictionary:
+	var result = await GameSession.request("/battles/lvlup", HTTPClient.METHOD_POST)
+	if not result.ok:
+		print("yeah something blew up")
+		print(result.err)
+		return {}
+	return result.data
+	
+func _give_rewards() -> Dictionary:
+	var result = await GameSession.request("/battles/rewards", HTTPClient.METHOD_POST)
+	if not result.ok:
+		print("yeah it blew up")
+		print(result.err)
+		return {}
+	return result.data

@@ -19,11 +19,11 @@ extends Control
 	set(value):
 		lvl = value
 		if is_node_ready():
-			%Level.text = "LVL: " + str(lvl) + "          "
+			%Level.text = "LVL: " + str(lvl) + _compute_spaces(2 - str(lvl).length())
 
-@export var modualte_bg: bool = false:
+@export var modulate_bg: bool = false:
 	set(value):
-		modualte_bg = value
+		modulate_bg = value
 		if is_node_ready():
 			_apply_bg()
 
@@ -47,7 +47,7 @@ func _ready() -> void:
 
 func _apply_bg() -> void:
 	var sbf: StyleBoxFlat = StyleBoxFlat.new()
-	sbf.bg_color = Color("0e1a33").lerp(Color("1b2d55"), 0.3) if modualte_bg else Color("0e1a33").lerp(Color("1b2d55"), 0.7)
+	sbf.bg_color = Color("0e1a33").lerp(Color("1b2d55"), 0.3) if modulate_bg else Color("0e1a33").lerp(Color("1b2d55"), 0.7)
 	if top:
 		sbf.corner_radius_top_left = 15
 		sbf.corner_radius_top_right = 15	
@@ -55,3 +55,11 @@ func _apply_bg() -> void:
 		sbf.corner_radius_bottom_left = 15
 		sbf.corner_radius_bottom_right = 15	
 	%BG.add_theme_stylebox_override("panel", sbf)
+
+
+func _compute_spaces(d) -> String:
+	var l = d + 10
+	var s = ""
+	for i in l:
+		s = s + " "
+	return s

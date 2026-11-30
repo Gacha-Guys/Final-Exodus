@@ -9,6 +9,7 @@ var attack: int
 var defense: float
 var speed: float
 var level: int
+var experience: int
 var multiplier: float
 var move_type: int
 var target: int
@@ -23,6 +24,7 @@ func _init(data: Dictionary):
 	defense = data["defense"]
 	speed = data["speed"]
 	level = int(data["level"])
+	experience = int(data["experience"])
 	multiplier = data["multiplier"]
 	move_type = int(data["move_type"])
 	target = int(data["target"])
@@ -38,6 +40,7 @@ func toDict():
 		"defense": defense,
 		"speed": speed,
 		"level": level,
+		"experience": experience,
 		"multiplier": multiplier,
 		"move_type": move_type,
 		"target": target,

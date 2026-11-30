@@ -18,7 +18,6 @@ class Unit:
     attack: int
     defense: int
     speed: int
-    moves: list
     level: int
     experience: int
     rarity: int

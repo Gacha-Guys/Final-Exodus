@@ -5,7 +5,6 @@ extends CanvasLayer
 func _ready() -> void:
 	%Chap1.pressed.connect(_chapter_one)
 	%BackButton.pressed.connect(queue_free)
-	pass # Replace with function body.
 
 
 

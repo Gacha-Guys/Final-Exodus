@@ -36,9 +36,8 @@ func _test() -> void:
 func _build_inventory() -> void:
 	#Clear the inventory before
 	if grid.get_child_count() > 0:
-		for child in grid.get_children():
-			child.queue_free()
-			
+		refresh()
+
 	#if it is empty blow up
 	if PlayerData.items.is_empty():
 		print("Yo there is nothing here")

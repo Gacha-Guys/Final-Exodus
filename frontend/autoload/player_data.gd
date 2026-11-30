@@ -9,13 +9,16 @@ signal currency_success
 signal currency_fail(message)
 signal gamepass_success
 signal items_success
+signal level_success
 
 var user_id := 0
 var paid_currency := 0
 var free_currency := 0
 var has_gamepass := false
-var level: int
+var stage: int
+var page_index := 0
 var items := []
+var level := 0
 
 func _ready() -> void:
 	GameSession.account_changed.connect(sync_account)
@@ -27,9 +30,11 @@ func sync_account(profile: Dictionary) -> void:
 	free_currency = int(profile.get("free_currency", 0))
 	has_gamepass  = bool(profile.get("gamepass", false))
 	items = profile.get("items", [])
+	level = int(profile.get("level", 0))
 	currency_success.emit()
 	gamepass_success.emit()
 	items_success.emit()
+	level_success.emit()
 
 func getCurrency(id: int) -> void:
 	if GameSession.token.is_empty() or id != user_id:
@@ -67,5 +72,5 @@ func signup(email: String, name: String, password: String, dob: String = "") -> 
 		signup_failed.emit(result.get("error", "Unexpected registration response."))
 
 
-func set_level(l: int):
-	level = l
+func set_stage(l: int):
+	stage = l
