@@ -1,6 +1,7 @@
 class_name BattleEngine
 extends Node
 
+
 var TURN: int = 0
 var SEED: String = ""
 var units: Array[Unit]
@@ -97,7 +98,7 @@ func finishTurn() -> Dictionary:
 	#print(response)
 	return result
 
-func syncServer(clientState: Dictionary) -> bool:
+func syncServer(clientState: Dictionary) -> GamePhase.Phase:
 	var payload = {"units": clientState["units"], "enemies": clientState["enemies"]}
 	var response = await GameSession.request("/battles/submit_turn", HTTPClient.METHOD_POST, payload)
 	# set the values to sync up with the server, yes it pretty invalidates the previous thing
@@ -110,15 +111,19 @@ func syncServer(clientState: Dictionary) -> bool:
 		enemies.append(Unit.new(u))
 	print(response)
 	TURN += 1
+	
 	if enemies[0].health == 0:
-		return true
-	return false
+		return GamePhase.Phase.WIN
+	var count := 0
+	for unit in units:
+		if unit.health == 0:
+			count = count + 1
+	if count == 3:
+		return GamePhase.Phase.LOSE
+	return GamePhase.Phase.ONGOING
 
-# Called when the node enters the scene tree for the first time.
-func _ready() -> void:
-	pass # Replace with function body.
 
-
-# Called every frame. 'delta' is the elapsed time since the previous frame.
-func _process(delta: float) -> void:
-	pass
+func get_enemy_name() -> String:
+	if enemies.is_empty():
+		return ""
+	return enemies[0].name

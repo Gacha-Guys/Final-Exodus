@@ -27,6 +27,7 @@ func _ready() -> void:
 	
 	PlayerData.currency_success.connect(_on_currency_changed)
 	PlayerData.gamepass_success.connect(_on_gamepass_changed)
+	PlayerData.level_success.connect(_on_level_changed)
 	_on_currency_changed()
 	_on_gamepass_changed()
 	if not GameSession.token.is_empty():
@@ -38,6 +39,9 @@ func _on_currency_changed() -> void:
 
 func _on_gamepass_changed() -> void:
 	%Logo.texture_progress = PAID_LOGO if PlayerData.has_gamepass else FREE_LOGO
+
+func _on_level_changed() -> void:
+	%Lvl.text = "Rank\n" + str(PlayerData.level)
 
 func replace_popup(scene: PackedScene, popup_key: String, popup_dict: Dictionary) -> CanvasLayer:
 	if is_instance_valid(popup):

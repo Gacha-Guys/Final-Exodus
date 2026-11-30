@@ -201,15 +201,14 @@ nine_patch_stretch = true
 texture_over = ExtResource("9_3q32m")
 texture_progress = ExtResource("10_8hrlh")
 
-[node name="Label" type="Label" parent="MarginContainer/NinePatchRect/MarginContainer/AspectRatioContainer/Logo" unique_id=12818486]
+[node name="Lvl" type="Label" parent="MarginContainer/NinePatchRect/MarginContainer/AspectRatioContainer/Logo" unique_id=12818486]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-text = "Rank
-67"
 label_settings = SubResource("LabelSettings_hq8nb")
 horizontal_alignment = 1
 vertical_alignment = 1

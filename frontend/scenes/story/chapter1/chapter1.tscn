@@ -20,20 +20,21 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_4wjdh")
-level_key = 1
+chap_num = 1
+title = "The First affair"
+pages = Array[String](["Once upon a time there lived a CEO.", "He was loved by all.", "But that was just the problem.", "He was loved a bit too much.", "And now, gentlemen, we find ourselves in the FIRST AFFAIR.", "1", "You won the battle, lets go!"])
 
 [node name="TextureRect" type="TextureRect" parent="." unique_id=1867019193]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -62.0
-offset_right = 62.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_vynn6")
 
-[node name="Label" type="Label" parent="." unique_id=1586142316]
+[node name="Title" type="Label" parent="." unique_id=1586142316]
+unique_name_in_owner = true
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -49,7 +50,7 @@ grow_vertical = 2
 theme_override_fonts/font = ExtResource("3_xwhd8")
 theme_override_font_sizes/font_size = 50
 theme_override_styles/normal = SubResource("StyleBoxTexture_6rob7")
-text = "Chapter one
-The First Affair"
+text = "chapter 1
+The First affair"
 horizontal_alignment = 1
 vertical_alignment = 1
