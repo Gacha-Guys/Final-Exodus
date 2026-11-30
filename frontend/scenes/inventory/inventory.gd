@@ -45,4 +45,4 @@ func _build_inventory() -> void:
 	
 	#loop through and add each thing
 	for item in PlayerData.items:
-		addItem(item["name"], item["count"], Art.get_texture(item["i_id"]))
+		addItem(item["name"], item["count"], Art.get_item_icon(item["name"]))
