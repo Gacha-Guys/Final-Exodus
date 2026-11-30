@@ -11,6 +11,7 @@ from .game_store import transaction
 from .compatibility import router as compatibility
 from .character import router as character
 from .rate_limit import RegistrationLimiter
+from .Gacha import router as gacha
 
 app = FastAPI(title="Final Exodus API")
 app.add_exception_handler(RequestValidationError, safe_field_errors)
@@ -41,7 +42,7 @@ app.include_router(combat)
 app.include_router(google)
 app.include_router(compatibility)
 app.include_router(character)
-
+app.include_router(gacha)
 
 
 @app.get("/")
