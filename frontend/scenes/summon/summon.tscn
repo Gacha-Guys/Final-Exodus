@@ -1,0 +1,274 @@
+[gd_scene format=3 uid="uid://cf0x8ft86w8vw"]
+
+[ext_resource type="Texture2D" uid="uid://o1kfamne8eu7" path="res://assets/blue.png" id="1_fcnea"]
+[ext_resource type="Script" uid="uid://bgm2c3aikfeq0" path="res://ui/scripts/summonbutton.gd" id="2_q5v6y"]
+[ext_resource type="Texture2D" uid="uid://l6y15ycm74ox" path="res://assets/blue_pressed.png" id="2_vc4ub"]
+[ext_resource type="Texture2D" uid="uid://bftvhvxgdxd3t" path="res://assets/gem.png" id="4_kxii8"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v7plh"]
+texture = ExtResource("1_fcnea")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_kg4tq"]
+texture = ExtResource("2_vc4ub")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_b8th4"]
+texture = ExtResource("1_fcnea")
+
+[node name="Summon" type="CanvasLayer" unique_id=1575309106]
+layer = 10
+
+[node name="SinglePull" type="Button" parent="." unique_id=1264395341]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 150)
+offset_left = 112.0
+offset_top = 767.35
+offset_right = 612.0
+offset_bottom = 917.35
+theme_override_styles/normal = SubResource("StyleBoxTexture_v7plh")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_kg4tq")
+theme_override_styles/hover = SubResource("StyleBoxTexture_b8th4")
+script = ExtResource("2_q5v6y")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="SinglePull" unique_id=723378961]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 29
+
+[node name="LeftSeparate" type="MarginContainer" parent="SinglePull/HBoxContainer" unique_id=696190023]
+layout_mode = 2
+theme_override_constants/margin_right = 0
+
+[node name="Gem" type="TextureRect" parent="SinglePull/HBoxContainer" unique_id=827622828]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_kxii8")
+expand_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="SinglePull/HBoxContainer" unique_id=680507059]
+layout_mode = 2
+theme_override_constants/margin_right = 60
+
+[node name="VBoxContainer" type="VBoxContainer" parent="SinglePull" unique_id=47155479]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 5.6500244
+offset_right = 445.0
+offset_bottom = 136.65002
+alignment = 1
+
+[node name="Label" type="Label" parent="SinglePull/VBoxContainer" unique_id=317284506]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Single Pull"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Price" type="Label" parent="SinglePull/VBoxContainer" unique_id=1990437392]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "100 Gems"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BonusPull" type="Button" parent="." unique_id=978488808]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(500, 150)
+offset_left = 112.0
+offset_top = 955.135
+offset_right = 612.0
+offset_bottom = 1105.1362
+theme_override_styles/normal = SubResource("StyleBoxTexture_v7plh")
+theme_override_styles/pressed = SubResource("StyleBoxTexture_kg4tq")
+theme_override_styles/hover = SubResource("StyleBoxTexture_b8th4")
+script = ExtResource("2_q5v6y")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="BonusPull" unique_id=1391236601]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/separation = 29
+
+[node name="LeftSeparate" type="MarginContainer" parent="BonusPull/HBoxContainer" unique_id=340432864]
+layout_mode = 2
+theme_override_constants/margin_right = 0
+
+[node name="Gem" type="TextureRect" parent="BonusPull/HBoxContainer" unique_id=360880393]
+custom_minimum_size = Vector2(60, 0)
+layout_mode = 2
+size_flags_vertical = 4
+texture = ExtResource("4_kxii8")
+expand_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="BonusPull/HBoxContainer" unique_id=1100911647]
+layout_mode = 2
+theme_override_constants/margin_right = 60
+
+[node name="VBoxContainer" type="VBoxContainer" parent="BonusPull" unique_id=870646771]
+layout_mode = 0
+offset_left = 102.0
+offset_top = 5.6500244
+offset_right = 445.0
+offset_bottom = 136.65002
+alignment = 1
+
+[node name="Label" type="Label" parent="BonusPull/VBoxContainer" unique_id=2017856853]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "Bonus Pull"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Price" type="Label" parent="BonusPull/VBoxContainer" unique_id=1733501204]
+layout_mode = 2
+theme_override_font_sizes/font_size = 32
+text = "1000 Gems"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="Single pull" type="MarginContainer" parent="." unique_id=1918044615]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -100.0
+offset_top = -373.64
+offset_right = 114.0
+offset_bottom = -213.64001
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Single Pull Result" type="Button" parent="Single pull" unique_id=1300157542]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull" type="MarginContainer" parent="." unique_id=1756414924]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -325.0
+offset_top = -448.03998
+offset_right = 325.00012
+offset_bottom = 108.79999
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="Multi Pull" unique_id=1138735656]
+layout_mode = 2
+
+[node name="GridContainer" type="GridContainer" parent="Multi Pull/AspectRatioContainer" unique_id=1127246349]
+layout_mode = 2
+size_flags_stretch_ratio = 0.0
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 3
+
+[node name="Multi Pull Result 1" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=741950272]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 2" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=110187929]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 3" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=1682690576]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 4" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=1674741047]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 5" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=2021547476]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 6" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=528922919]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 7" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=1402403081]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 8" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=251933039]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 9" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=153371334]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 10" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=844479025]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 11" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=1856839957]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
+
+[node name="Multi Pull Result 12" type="Button" parent="Multi Pull/AspectRatioContainer/GridContainer" unique_id=1025861642]
+custom_minimum_size = Vector2(120, 120)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+focus_mode = 0
+mouse_filter = 2
