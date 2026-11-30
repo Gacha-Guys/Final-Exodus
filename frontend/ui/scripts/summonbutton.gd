@@ -2,7 +2,6 @@ extends Button
 
 var is_pulling := false
 
-const ICON_FOLDER := "res://assets/Item Icons/"
 
 # Result button text fitting
 const MAX_FONT_SIZE := 25
@@ -22,11 +21,11 @@ func _ready() -> void:
 
 
 func hide_results() -> void:
-	owner.get_node("Single pull").visible = false
-	owner.get_node("Multi Pull").visible = false
+	get_parent().get_node("Single pull").visible = false
+	get_parent().get_node("Multi Pull").visible = false
 
 
-func _on_pressed() -> void:
+func _on_pressed() -> void: 
 	# Stop double charges because... The summon takes a while...
 	if is_pulling:
 		return
@@ -48,8 +47,8 @@ func _single_pull() -> void:
 	if pulls.size() == 0:
 		return
 
-	owner.get_node("Multi Pull").visible = false
-	owner.get_node("Single pull").visible = true
+	get_parent().get_node("Multi Pull").visible = false
+	get_parent().get_node("Single pull").visible = true
 	show_result(%"Single Pull Result", pulls[0])
 
 
@@ -58,10 +57,10 @@ func _bonus_pull() -> void:
 	if pulls.size() == 0:
 		return
 
-	owner.get_node("Single pull").visible = false
-	owner.get_node("Multi Pull").visible = true
+	get_parent().get_node("Single pull").visible = false
+	get_parent().get_node("Multi Pull").visible = true
 
-	var buttons = owner.get_node("Multi Pull/AspectRatioContainer/GridContainer").get_children()
+	var buttons = get_parent().get_node("Multi Pull/AspectRatioContainer/GridContainer").get_children()
 	for i in range(pulls.size()):
 		show_result(buttons[i], pulls[i])
 
@@ -77,7 +76,7 @@ func show_result(button: Button, entry: Dictionary) -> void:
 	# Characters don't have art for now so issa only item land out here buster
 	var icon_texture: Texture2D = null
 	if entry.type == "item":
-		icon_texture = get_item_icon(entry.name)
+		icon_texture = Art.get_item_icon(entry.name)
 
 	var height_fraction := 1.0
 	if icon_texture != null:
@@ -89,18 +88,6 @@ func show_result(button: Button, entry: Dictionary) -> void:
 
 	button.text = entry.name
 	fit_font_size(button, entry.name, height_fraction)
-
-
-func get_item_icon(item_name: String) -> Texture2D:
-	var file_name := item_name
-	if item_name.ends_with("Coin Purse"):
-		file_name = "Coin Sack" # yeah I didn't make "art" for each size of coin bag
-
-	var path := ICON_FOLDER + file_name + ".png"
-	if not ResourceLoader.exists(path):
-		print("No icon found at ", path)
-		return null
-	return load(path)
 
 
 func fit_font_size(button: Button, text: String, height_fraction: float) -> void:
