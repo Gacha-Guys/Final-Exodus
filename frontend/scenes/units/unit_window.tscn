@@ -1,0 +1,109 @@
+[gd_scene format=3 uid="uid://dkfoakjpoquic"]
+
+[ext_resource type="Script" uid="uid://iby08nuwagfy" path="res://ui/scripts/unitwindow.gd" id="1_yv7n8"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="2_ee5rq"]
+[ext_resource type="PackedScene" uid="uid://c0w8741a4hxll" path="res://ui/button.tscn" id="3_ee5rq"]
+
+[sub_resource type="FontVariation" id="FontVariation_hq8nb"]
+base_font = ExtResource("2_ee5rq")
+variation_opentype = {
+2003265652: 600
+}
+
+[sub_resource type="LabelSettings" id="LabelSettings_aqapl"]
+font = SubResource("FontVariation_hq8nb")
+font_size = 32
+
+[sub_resource type="FontVariation" id="FontVariation_5tx5h"]
+base_font = ExtResource("2_ee5rq")
+
+[sub_resource type="LabelSettings" id="LabelSettings_hq8nb"]
+font = SubResource("FontVariation_5tx5h")
+font_size = 24
+
+[node name="UnitWindow" type="Control" unique_id=1949568237]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_yv7n8")
+
+[node name="GridContainer" type="GridContainer" parent="." unique_id=772019446]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 161.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Icon" type="TextureRect" parent="GridContainer" unique_id=763924565]
+texture_filter = 1
+custom_minimum_size = Vector2(0, 500)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+stretch_mode = 5
+
+[node name="MarginContainer" type="MarginContainer" parent="GridContainer" unique_id=1489670714]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/margin_left = 64
+theme_override_constants/margin_top = 64
+theme_override_constants/margin_right = 64
+theme_override_constants/margin_bottom = 64
+
+[node name="GridContainer" type="GridContainer" parent="GridContainer/MarginContainer" unique_id=307006607]
+layout_mode = 2
+
+[node name="Name" type="Label" parent="GridContainer/MarginContainer/GridContainer" unique_id=1682849821]
+layout_mode = 2
+text = "Jensen Huang"
+label_settings = SubResource("LabelSettings_aqapl")
+
+[node name="Lvl" type="Label" parent="GridContainer/MarginContainer/GridContainer" unique_id=1231628178]
+layout_mode = 2
+text = "LVL: 67"
+label_settings = SubResource("LabelSettings_hq8nb")
+
+[node name="HP" type="Label" parent="GridContainer/MarginContainer/GridContainer" unique_id=223416820]
+layout_mode = 2
+text = "HP: 400000"
+label_settings = SubResource("LabelSettings_hq8nb")
+
+[node name="ATK" type="Label" parent="GridContainer/MarginContainer/GridContainer" unique_id=1566818418]
+layout_mode = 2
+text = "ATK: 6767"
+label_settings = SubResource("LabelSettings_hq8nb")
+
+[node name="DEF" type="Label" parent="GridContainer/MarginContainer/GridContainer" unique_id=1654258194]
+layout_mode = 2
+text = "DEF: 6969"
+label_settings = SubResource("LabelSettings_hq8nb")
+
+[node name="SPD" type="Label" parent="GridContainer/MarginContainer/GridContainer" unique_id=1238394951]
+layout_mode = 2
+text = "SPD: 6969"
+label_settings = SubResource("LabelSettings_hq8nb")
+
+[node name="GridContainer" type="GridContainer" parent="GridContainer/MarginContainer/GridContainer" unique_id=1980716773]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 2
+columns = 3
+
+[node name="Lvl Up" parent="GridContainer/MarginContainer/GridContainer/GridContainer" unique_id=1032644258 instance=ExtResource("3_ee5rq")]
+layout_mode = 2
+text = "Level up"
+
+[node name="Party" parent="GridContainer/MarginContainer/GridContainer/GridContainer" unique_id=1354150823 instance=ExtResource("3_ee5rq")]
+layout_mode = 2
+text = "Party"
+
+[node name="Back" parent="GridContainer/MarginContainer/GridContainer/GridContainer" unique_id=1840920157 instance=ExtResource("3_ee5rq")]
+layout_mode = 2
+size_flags_horizontal = 10
+text = "Back"

@@ -10,6 +10,7 @@ signal currency_fail(message)
 signal gamepass_success
 signal items_success
 signal level_success
+signal units_success
 
 var user_id := 0
 var paid_currency := 0
@@ -18,6 +19,7 @@ var has_gamepass := false
 var stage: int
 var page_index := 0
 var items := []
+var units := []
 var level := 0
 
 func _ready() -> void:
@@ -28,12 +30,15 @@ func sync_account(profile: Dictionary) -> void:
 	user_id = int(profile.get("id", 0))
 	paid_currency = int(profile.get("paid_currency", 0))
 	free_currency = int(profile.get("free_currency", 0))
-	has_gamepass  = bool(profile.get("gamepass", false))
+	has_gamepass = bool(profile.get("gamepass", false))
 	items = profile.get("items", [])
+	units = profile.get("units", [])
 	level = int(profile.get("level", 0))
+
 	currency_success.emit()
 	gamepass_success.emit()
 	items_success.emit()
+	units_success.emit()
 	level_success.emit()
 
 func getCurrency(id: int) -> void:

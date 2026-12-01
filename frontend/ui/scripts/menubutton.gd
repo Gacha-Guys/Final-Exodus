@@ -7,6 +7,7 @@ const scene_dict := {
 	"Home": preload("res://scenes/hub/hub_popup.tscn"),
 	"Items": preload("res://scenes/inventory/inventory.tscn"),
 	"Summon": preload("res://scenes/summon/summon.tscn"),
+	"Units": preload("res://scenes/units/units.tscn"),
 	"": null,
 }
 

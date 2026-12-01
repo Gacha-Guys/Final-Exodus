@@ -86,6 +86,8 @@ def profile(cursor, user_id):
     account["gamepass"] = bool(account["gamepass"])
     cursor.execute("SELECT I_owned.i_id, I_owned.count, Items.type, Items.on_use, Items.name FROM I_owned INNER JOIN Items ON I_owned.i_id = Items.id WHERE I_owned.u_id=%s", (user_id,))
     account["items"] = cursor.fetchall()
+    cursor.execute("SELECT C_owned.c_id AS id, C_owned.u_id, C_owned.healthUp, C_owned.attackUp, C_owned.defenseUp, C_owned.speedUp, C_owned.g_id, C_owned.level, C_owned.exp, C_owned.in_team, Characters.name, Characters.health, Characters.attack, Characters.defense, Characters.speed, Characters.rarity, Characters.multiplier, Characters.is_enemy FROM C_owned INNER JOIN Characters ON C_owned.c_id = Characters.id WHERE C_owned.u_id=%s", (user_id,)) #I'm starting to regret making the healthUp etc. entries
+    account["units"] = cursor.fetchall()
     return account
 
 
