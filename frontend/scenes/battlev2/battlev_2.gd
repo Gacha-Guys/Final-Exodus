@@ -96,7 +96,7 @@ func _on_move_pressed(unit_index: int, move_type: int):
 			await tween.finished
 			$Enemy.play("idle")
 		
-		_gameover_check(await battleEngine.syncServer(state["state"]))
+		await _gameover_check(await battleEngine.syncServer(state["state"]))
 		
 		enableGroup(u1)
 		enableGroup(u2)
@@ -191,7 +191,7 @@ func _ready() -> void:
 func _gameover_check(phase: GamePhase.Phase) -> void:
 	match phase:
 			GamePhase.Phase.WIN:
-				_onWin()
+				await _onWin()
 			GamePhase.Phase.LOSE:
 				_onLose()
 

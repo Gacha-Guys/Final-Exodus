@@ -4,6 +4,7 @@
 [ext_resource type="Script" uid="uid://bgm2c3aikfeq0" path="res://ui/scripts/summonbutton.gd" id="2_q5v6y"]
 [ext_resource type="Texture2D" uid="uid://l6y15ycm74ox" path="res://assets/blue_pressed.png" id="2_vc4ub"]
 [ext_resource type="Texture2D" uid="uid://bftvhvxgdxd3t" path="res://assets/gem.png" id="4_kxii8"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="5_v7plh"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v7plh"]
 texture = ExtResource("1_fcnea")
@@ -63,6 +64,7 @@ alignment = 1
 
 [node name="Label" type="Label" parent="SinglePull/VBoxContainer" unique_id=317284506]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("5_v7plh")
 theme_override_font_sizes/font_size = 32
 text = "Single Pull"
 horizontal_alignment = 1
@@ -70,6 +72,7 @@ vertical_alignment = 1
 
 [node name="Price" type="Label" parent="SinglePull/VBoxContainer" unique_id=1990437392]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("5_v7plh")
 theme_override_font_sizes/font_size = 32
 text = "100 Gems"
 horizontal_alignment = 1
@@ -121,6 +124,7 @@ alignment = 1
 
 [node name="Label" type="Label" parent="BonusPull/VBoxContainer" unique_id=2017856853]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("5_v7plh")
 theme_override_font_sizes/font_size = 32
 text = "Bonus Pull"
 horizontal_alignment = 1
@@ -128,6 +132,7 @@ vertical_alignment = 1
 
 [node name="Price" type="Label" parent="BonusPull/VBoxContainer" unique_id=1733501204]
 layout_mode = 2
+theme_override_fonts/font = ExtResource("5_v7plh")
 theme_override_font_sizes/font_size = 32
 text = "1000 Gems"
 horizontal_alignment = 1

@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cc0phv7vkw0ly"]
 
-[ext_resource type="Script" uid="uid://c6meratqsidde" path="res://scenes/story/story_page.gd" id="1_g08n4"]
+[ext_resource type="Script" uid="uid://c6meratqsidde" path="res://scenes/story/scripts/story_page.gd" id="1_g08n4"]
 [ext_resource type="Texture2D" uid="uid://cq0urxiugsuc5" path="res://assets/dark_background.svg" id="2_mghgr"]
 [ext_resource type="FontFile" uid="uid://eugmrge5xpgf" path="res://assets/VarelaRound-Regular.ttf" id="3_36qvt"]
 [ext_resource type="PackedScene" uid="uid://c0w8741a4hxll" path="res://ui/button.tscn" id="4_46j0p"]
@@ -23,8 +23,6 @@ layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -62.0
-offset_right = 62.0
 grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("2_mghgr")

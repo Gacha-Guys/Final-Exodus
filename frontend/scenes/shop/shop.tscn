@@ -1,14 +1,14 @@
 [gd_scene format=3 uid="uid://8r65ldhtel6f"]
 
 [ext_resource type="Script" uid="uid://b1npo27q7r1kt" path="res://scenes/shop/shop.gd" id="1_5u241"]
-[ext_resource type="Texture2D" uid="uid://c103vjqew1cps" path="res://assets/outer.png" id="6_68utx"]
+[ext_resource type="Texture2D" uid="uid://cmkq334xtj17e" path="res://assets/Item Icons/Health Fruit.png" id="7_8qn5i"]
+[ext_resource type="Texture2D" uid="uid://g68bvggoyedj" path="res://assets/Item Icons/Defense Fruit.png" id="8_dww4p"]
 [ext_resource type="PackedScene" uid="uid://bj4yvjteeav75" path="res://ui/shopbutton.tscn" id="8_xcdpw"]
+[ext_resource type="Texture2D" uid="uid://be1pcy835ep7r" path="res://assets/Item Icons/Attack Elixir.png" id="9_g6lcs"]
 [ext_resource type="Texture2D" uid="uid://0hy84c05hw4h" path="res://assets/grey.png" id="9_tp26b"]
-[ext_resource type="Texture2D" uid="uid://cyee6418btc25" path="res://assets/outerxp.svg" id="10_8qn5i"]
+[ext_resource type="Texture2D" uid="uid://cio5m1mgv0van" path="res://assets/Item Icons/Potion of Wisdom V.png" id="10_131kw"]
 [ext_resource type="PackedScene" uid="uid://c0w8741a4hxll" path="res://ui/button.tscn" id="10_vk20h"]
-[ext_resource type="Texture2D" uid="uid://d0lhbwowtrh81" path="res://assets/inner.svg" id="11_131kw"]
-[ext_resource type="Texture2D" uid="uid://brjtgoky1uym7" path="res://assets/logo3.png" id="12_xoc10"]
-[ext_resource type="Texture2D" uid="uid://bnq10giyoivmf" path="res://assets/summon.svg" id="13_131kw"]
+[ext_resource type="Texture2D" uid="uid://bga0mlt145uq6" path="res://assets/Item Icons/Coin Sack.png" id="11_xoc10"]
 [ext_resource type="Texture2D" uid="uid://bftvhvxgdxd3t" path="res://assets/gem.png" id="13_p0at6"]
 [ext_resource type="Texture2D" uid="uid://cp7a16wdr3in5" path="res://assets/inner_gold.png" id="16_j14q8"]
 
@@ -106,7 +106,6 @@ left_item_margin = 150.0
 
 [node name="FreeShopMargin" type="MarginContainer" parent="." unique_id=1719860962]
 unique_name_in_owner = true
-visible = false
 offset_right = 110.0
 offset_bottom = 899.0
 theme_override_constants/margin_left = 110
@@ -121,48 +120,48 @@ theme_override_constants/v_separation = 167
 unique_name_in_owner = true
 layout_mode = 2
 button_texture = ExtResource("9_tp26b")
-pricetag_text = "Tome of Wisdom ii
-20 Coins"
+pricetag_text = "2 health fruit
+40 Coins"
 font_size = 32
 pricetag_margin = 20.0
-item_texture = ExtResource("10_8qn5i")
+item_texture = ExtResource("7_8qn5i")
 left_item_margin = 25.0
 top_item_margin = 5.0
-set_count = 1
-set_item_id = 2
+set_count = 2
+set_item_id = 11
 set_paid_shop = false
-set_cost = 20
+set_cost = 40
 texture_size = Vector2(140, 140)
 
 [node name="FreeButton2" parent="FreeShopMargin/FreeShop" unique_id=1182632190 instance=ExtResource("8_xcdpw")]
 unique_name_in_owner = true
 layout_mode = 2
 button_texture = ExtResource("9_tp26b")
-pricetag_text = "Hefty coin purse
-300 Coins"
+pricetag_text = "10 defense fruit
+200 Coins"
 font_size = 32
 pricetag_margin = 20.0
-item_texture = ExtResource("11_131kw")
+item_texture = ExtResource("8_dww4p")
 left_item_margin = 25.0
 top_item_margin = 5.0
-set_count = 15
-set_item_id = 21
+set_count = 10
+set_item_id = 15
 set_paid_shop = false
-set_cost = 300
+set_cost = 200
 texture_size = Vector2(140, 140)
 
 [node name="FreeButton3" parent="FreeShopMargin/FreeShop" unique_id=360502143 instance=ExtResource("8_xcdpw")]
 unique_name_in_owner = true
 layout_mode = 2
 button_texture = ExtResource("9_tp26b")
-pricetag_text = "5 Attack elixers
+pricetag_text = "attack elixer
 100 Coins"
 font_size = 32
 pricetag_margin = 20.0
-item_texture = ExtResource("6_68utx")
+item_texture = ExtResource("9_g6lcs")
 left_item_margin = 25.0
 top_item_margin = 5.0
-set_count = 5
+set_count = 1
 set_item_id = 14
 set_paid_shop = false
 set_cost = 100
@@ -173,16 +172,16 @@ unique_name_in_owner = true
 layout_mode = 2
 button_texture = ExtResource("9_tp26b")
 pricetag_text = "potion of wisdom v
-50 gems"
+100 gems"
 font_size = 30
 pricetag_margin = 15.0
-item_texture = ExtResource("12_xoc10")
+item_texture = ExtResource("10_131kw")
 left_item_margin = 25.0
 top_item_margin = 5.0
 set_count = 1
 set_item_id = 10
 set_paid_shop = false
-set_cost = 50
+set_cost = 100
 is_premium = true
 texture_size = Vector2(140, 140)
 
@@ -190,15 +189,15 @@ texture_size = Vector2(140, 140)
 unique_name_in_owner = true
 layout_mode = 2
 button_texture = ExtResource("9_tp26b")
-pricetag_text = "3 speed fruit
-25 gems"
+pricetag_text = "heavy coin purse
+300 gems"
 font_size = 32
-pricetag_margin = 45.0
-item_texture = ExtResource("13_131kw")
+pricetag_margin = 40.0
+item_texture = ExtResource("11_xoc10")
 left_item_margin = 40.0
-set_count = 3
-set_item_id = 17
+set_count = 1
+set_item_id = 22
 set_paid_shop = false
-set_cost = 25
+set_cost = 300
 is_premium = true
 texture_size = Vector2(140, 140)

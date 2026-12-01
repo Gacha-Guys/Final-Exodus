@@ -47,7 +47,7 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 100
+theme_override_constants/margin_left = 110
 theme_override_constants/margin_top = 200
 theme_override_constants/margin_right = 100
 theme_override_constants/margin_bottom = 200
@@ -78,6 +78,7 @@ vertical_alignment = 1
 [node name="LevelsMargin" type="MarginContainer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1548272133]
 layout_mode = 2
 theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 15
 theme_override_constants/margin_right = 40
 theme_override_constants/margin_bottom = 70
 
@@ -91,22 +92,18 @@ theme_override_constants/separation = 57
 [node name="Lvlup1" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1008495001 instance=ExtResource("3_204t1")]
 unique_name_in_owner = true
 layout_mode = 2
-modulate_bg = null
 
 [node name="Lvlup2" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1470541434 instance=ExtResource("3_204t1")]
 unique_name_in_owner = true
 layout_mode = 2
-modulate_bg = null
 
 [node name="Lvlup3" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1832473872 instance=ExtResource("3_204t1")]
 unique_name_in_owner = true
 layout_mode = 2
-modulate_bg = null
 
 [node name="LvlupPlayer" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer/LevelsMargin/Levels/VBoxContainer" unique_id=1196877667 instance=ExtResource("3_204t1")]
 unique_name_in_owner = true
 layout_mode = 2
-modulate_bg = null
 
 [node name="placeholder4" type="Container" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1693420697]
 custom_minimum_size = Vector2(0, 50)

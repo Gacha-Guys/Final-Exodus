@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://bg1vtit4se6js"]
 
-[ext_resource type="Script" uid="uid://eyg4ggjra7rx" path="res://scenes/story/chapter.gd" id="1_4wjdh"]
+[ext_resource type="Script" uid="uid://eyg4ggjra7rx" path="res://scenes/story/scripts/chapter.gd" id="1_4wjdh"]
 [ext_resource type="Texture2D" uid="uid://cq0urxiugsuc5" path="res://assets/dark_background.svg" id="2_vynn6"]
 [ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="3_xwhd8"]
 [ext_resource type="Texture2D" uid="uid://p0xy251te8ig" path="res://assets/innerxp.png" id="4_mp3gf"]

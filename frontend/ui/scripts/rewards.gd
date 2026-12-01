@@ -11,7 +11,7 @@ const itemButton = preload("res://ui/itembutton.tscn")
 				_refresh(%ItemGrid)
 			for id in reward_dict:
 				var reward = reward_dict[id]
-				_addItem(reward["name"], reward["count"], Art.get_texture(int(id)), %ItemGrid)
+				_addItem(reward["name"], reward["count"], Art.get_item_icon(reward["name"]), %ItemGrid)
 
 
 
