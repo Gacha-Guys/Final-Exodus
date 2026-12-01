@@ -1,7 +1,9 @@
 extends CanvasLayer
 
+signal consume_unit_type
+
 var itemButton = preload("res://ui/itembutton.tscn")
-var texture = preload("res://assets/gem.png") # Remove this with actual implementation
+var check = preload("res://ui/transaction_check.tscn")
 
 @onready
 var grid = $MarginContainer/ScrollContainer/ItemGrid
@@ -10,28 +12,17 @@ func refresh():
 	for child in grid.get_children():
 		child.queue_free()
 
-func addItem(name: String, count: int, texture: Texture2D):
+func addItem(d: Dictionary):
 	var item = itemButton.instantiate()
-	item.item_name = name
-	item.item_count = count
-	item.texture = texture
+	item.item_dict = d
+	item.pressed.connect(_pop_check)
+	item.to_units.connect(consume_unit_type.emit)
 	grid.add_child(item)
 
-# Called when the node enters the scene tree for the first time.
 func _ready() -> void:
 	PlayerData.items_success.connect(_build_inventory)
 	_build_inventory()
-	# Remove this loop with actual implementation
-#	for i in range(100):
-#		addItem("Test", i, texture)
 
-func _test() -> void:
-	if grid.get_child_count() > 0:
-		for child in grid.get_children():
-			child.queue_free()
-	
-	for i in range(100):
-		addItem("Test", i, texture)
 
 func _build_inventory() -> void:
 	#Clear the inventory before
@@ -45,4 +36,9 @@ func _build_inventory() -> void:
 	
 	#loop through and add each thing
 	for item in PlayerData.items:
-		addItem(item["name"], item["count"], Art.get_item_icon(item["name"]))
+		addItem(item)
+
+func _pop_check(item: Node) -> void:
+	var c = check.instantiate()
+	c.accept.connect(item.handle_consume)
+	add_child(c)

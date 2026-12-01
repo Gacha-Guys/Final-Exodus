@@ -26,12 +26,10 @@ grow_vertical = 2
 script = ExtResource("1_kcvk7")
 
 [node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=700665432]
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
+custom_minimum_size = Vector2(124, 31)
+layout_mode = 0
+offset_right = 124.0
+offset_bottom = 31.0
 texture = ExtResource("1_pxahw")
 patch_margin_left = 8
 patch_margin_top = 8

@@ -15,6 +15,7 @@ offset_bottom = -1152.0
 grow_horizontal = 2
 grow_vertical = 2
 script = ExtResource("1_sbdxc")
+item_dict = null
 
 [node name="NinePatchRect" type="NinePatchRect" parent="." unique_id=1622078938]
 layout_mode = 1

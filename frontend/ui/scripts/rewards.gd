@@ -10,16 +10,13 @@ const itemButton = preload("res://ui/itembutton.tscn")
 			if %ItemGrid.get_child_count() > 0:
 				_refresh(%ItemGrid)
 			for id in reward_dict:
-				var reward = reward_dict[id]
-				_addItem(reward["name"], reward["count"], Art.get_item_icon(reward["name"]), %ItemGrid)
+				_addItem(reward_dict[id], %ItemGrid)
 
 
 
-func _addItem(name: String, count: int, texture: Texture2D, grid: GridContainer):
+func _addItem(d: Dictionary, grid: GridContainer):
 	var item = itemButton.instantiate()
-	item.item_name = name
-	item.item_count = count
-	item.texture = texture
+	item.item_dict = d
 	grid.add_child(item)
 	
 	

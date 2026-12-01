@@ -11,6 +11,5 @@ variation_opentype = {
 [resource]
 resource_local_to_scene = true
 font = SubResource("FontVariation_5g2or")
-font_size = 24
 outline_size = 8
 outline_color = Color(0, 0, 0, 1)

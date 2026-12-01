@@ -134,9 +134,15 @@ def update_currency(body: Currency, authorization: str | None = Depends(authoriz
     with transaction() as cursor:
         user_id = authenticate(cursor, authorization)
         if body.transaction_type == "gamepass":
-            cursor.execute("UPDATE Users SET gamepass=%s WHERE id=%s", (body.has_gamepass, user_id))
+            cursor.execute("UPDATE Users SET gamepass=%s WHERE id=%s", (body.has_gamepass, user_id,))
         elif body.transaction_type == "currency":
-            cursor.execute("UPDATE Currency SET `count` = `count` + %s WHERE u_id=%s AND `Type`=%s", (body.count, user_id, body.currency_type))
+            if body.item_id is not None:
+                cursor.execute("DELETE FROM I_owned WHERE u_id=%s AND i_id=%s AND count<=1", (user_id, body.item_id,))
+                if cursor.rowcount == 0:
+                    cursor.execute("UPDATE I_owned SET count = count - 1 WHERE u_id=%s AND i_id=%s AND count > 1", (user_id, body.item_id))
+                    if cursor.rowcount == 0:
+                        raise HTTPException(400, "Item not owned")
+            cursor.execute("UPDATE Currency SET `count` = `count` + %s WHERE u_id=%s AND `Type`=%s", (body.count, user_id, body.currency_type,))
             if cursor.rowcount == 0:
                 raise HTTPException(404, "Currency record not found")
         elif body.transaction_type == "item":
