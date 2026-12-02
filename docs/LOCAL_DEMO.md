@@ -2,6 +2,22 @@
 
 Use Godot 4.7.2 standard. Godot sends account requests to FastAPI on port 8000 by default. FastAPI stores accounts in MySQL. Battles also call `frontend/python/local.py` on port 22567 to calculate turns.
 
+## Reopen the prepared Windows walkthrough
+
+On the demo PC, run this in PowerShell from any folder:
+
+```powershell
+& "$env:LOCALAPPDATA\FinalExodus\Review\AccountWalkthrough\Play full game.ps1"
+```
+
+The launcher opens the **Final Exodus - Full Game (8007)** window from the combined checkout. It runs these steps:
+
+1. `full_game.py prepare` starts or reuses persistent local MySQL on port **33317**, applies the local schema and seeds missing walkthrough accounts. `prepare_training.py` supplies Chapter 1's training opponent and party.
+2. The launcher starts the game API (`backend/Server.py`) on **8007** and the calculator (`frontend/python/local.py`) on **22567** if needed. It checks that both APIs expose their expected routes.
+3. It sets `FINAL_EXODUS_API_ORIGIN=http://127.0.0.1:8007` and opens Godot at the login screen. Closing the game and rerunning the launcher preserves saved DOB, inventory and Game Pass ownership.
+
+The PowerShell launcher and its training fixtures are installed locally on that PC. For another machine, follow the manual workflow below.
+
 ## Fresh setup
 
 Install Docker, Python and Godot. From `backend/`:
@@ -22,7 +38,7 @@ For Aiven, start `Server.py --env-file /private/aiven-game-api.env` after the ad
 
 ## Start the game on Windows
 
-Open two PowerShell terminals at the repository root. Keep both running during play.
+Open two PowerShell terminals at the **same repository checkout** as `frontend/project.godot`. Keep both running during play. In terminal 1 choose the command for your database.
 
 ```powershell
 # Terminal 1 — start the local database and the account/game API
@@ -31,12 +47,14 @@ cd backend
 .\.venv\Scripts\python.exe Server.py --env-file .env.demo
 ```
 
+If you use the team's populated Aiven database, configure `backend/.env` using the [backend guide](../backend/README.md). In terminal 1 run `cd backend`, then `.\.venv\Scripts\python.exe Server.py --env-file .env`. Both database options use the calculator in terminal 2.
+
 ```powershell
 # Terminal 2 — battle turn calculator
 .\backend\.venv\Scripts\python.exe frontend\python\local.py
 ```
 
-In the Godot project manager, import `frontend/project.godot`. Press **F5** to play from the title screen. To restart the game, press **F8** in the editor and then **F5**. The API and calculator can stay open. The API lists `/sessions` at <http://127.0.0.1:8000/docs> and the calculator lists `/calculate` at <http://127.0.0.1:22567/docs>.
+In Godot, import `frontend/project.godot` and press **F5**. For a client-only restart, press **F8**, then **F5**. After pulling Python changes, stop the affected Python process with **Ctrl+C** in its terminal and rerun its command.
 
 For a walkthrough that includes Google, use the same API and database for password login, Google, DOB and Game Pass. If your registered Google callback uses port 8007, add `--port 8007` to the Server.py command above and start Godot from a third PowerShell at the repository root. Substitute the path to your Godot executable if it is outside PATH.
 
@@ -46,6 +64,18 @@ godot --editor --path .\frontend
 ```
 
 Before recording, check that `/auth/google/status` on that API returns `{"enabled":true}`, its `/docs` lists both GET and PATCH for `/me/dob`, and **Continue with Google** opens Google's account chooser. Godot hides the button when the API reports Google is disabled. A redirect mismatch means the callback URL needs to match the one registered for that OAuth client. [Google setup](AUTHENTICATION.md#enable-google-on-the-local-demo)
+
+## Verify the game and calculator
+
+In PowerShell, use the port your Godot client is targeting (`8007` on the walkthrough PC, `8000` by default):
+
+```powershell
+$api = 'http://127.0.0.1:8007'
+(Invoke-RestMethod "$api/health").status
+(Invoke-RestMethod 'http://127.0.0.1:22567/openapi.json').paths.'/calculate'.post.operationId
+```
+
+The first command should print `running` after FastAPI reads MySQL. The second should print the calculator's operation ID. To test the whole path, sign in with a three-unit party, choose **Start → Story → Chapter 1**, advance to the first battle and select one move per unit. A completed turn changes HP and either enables the next moves or ends the battle. If initialization says **Stage not found** or **Party must have 3 units**, check the game database. If the stage opens but the calculator check fails, restart terminal 2.
 
 ## Account and shop walkthrough
 

@@ -2,7 +2,11 @@
 
 Shared Godot game project for Intro to Software Engineering.
 
+**Reviewing the project?** Start with [reviewer setup and game accounts](docs/GRADER_ACCESS.md) for a runnable local demo or the three shared test players.
+
 ## Run the team build
+
+For a playtest with accounts and battles, keep **two Python processes** running from the same checkout as Godot: `backend/Server.py` for the game API and `frontend/python/local.py` for battle turns. The [launch guide](docs/LOCAL_DEMO.md#start-the-game-on-windows) includes the commands, ports and restart steps. On the prepared walkthrough PC, use the [one-command launcher](docs/LOCAL_DEMO.md#reopen-the-prepared-windows-walkthrough).
 
 Use **Godot 4.7.2 standard** and **Python 3.12 or 3.14**. Follow the [backend guide](backend/README.md) to get the team’s Aiven access and configure private `backend/.env` settings. Aiven hosts the shared database, so this path does not require Docker. From `backend/`:
 

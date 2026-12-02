@@ -1,5 +1,7 @@
 # Backend setup — Final Exodus
 
+For a first-time review, follow the [reviewer setup](../docs/GRADER_ACCESS.md). It includes the three test usernames, a local run with generated private settings, and the separate credentials needed to run the API against Aiven.
+
 Godot → Python/FastAPI → Aiven MySQL. The API uses the shared `src/` backend and pytest setup. **Run one API: `src.main:app`.** Registration and username/password login use the team’s `Users`/`Currency` schema, Argon2 password hashes and revocable JWT sessions. The old dummy `/token` and `/auth-test` routes return 501 and issue no tokens. The historical `src.accounts` module and its tests remain available but are not mounted into the supported API.
 
 ## 1. Get access to the team's existing Aiven database
@@ -116,7 +118,7 @@ The Godot API origin must match the port you started. The standard command above
 | Health works but registration fails | Run the database checker, confirm runtime grants and inspect the safe API error; health does not test every write or signing-key setting. |
 | Too many attempts | Wait at least 60 seconds. The supported API allows 20 authentication/registration attempts per IP/minute, including invalid requests. |
 
-Run [the automated tests](../docs/TESTING.md) before requesting review. The limiter is for a single local worker; shared deployment requires a reviewed proxy/throttle setup. Account/password/age policies are still provisional; DOB does not establish purchase eligibility. Existing unsupported shared password formats need owner-verified resets; no plaintext fallback is enabled.
+Run [the automated tests](../docs/TESTING.md) before requesting review. The limiter covers a single local worker. The API uses the saved DOB to enforce the 18+ rule for simulated shop purchases. Existing shared accounts with unsupported password formats require an owner-verified reset.
 
 ## Local walkthrough
 
