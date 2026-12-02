@@ -36,7 +36,7 @@ func send_state(units: Array[Unit], enemies: Array[Unit], seed: int, turn: int):
 	
 	return JSON.parse_string(response[3].get_string_from_utf8())
 
-func startBattle(stage_id: int):
+func startBattle(stage_id: int) -> Dictionary:
 	# Tell server we want to initialize a battle and get the stage/party information.
 	var response = await GameSession.request("/battles/init", HTTPClient.METHOD_POST, {stage_id=stage_id})
 	SEED = response["data"]["seed"]
@@ -46,6 +46,10 @@ func startBattle(stage_id: int):
 		units.append(Unit.new(u))
 	for u in response["data"]["state"]["enemies"]:
 		enemies.append(Unit.new(u))
+	return {
+		"units": units,
+		"enemies": enemies
+	}
 
 # 1: Basic
 # 2: Special

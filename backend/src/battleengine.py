@@ -29,6 +29,11 @@ def advanceState(state: dict, seed: int, turn: int):
     rng_move = randint(0, 2)    # Enemy move type
     # can also do damage validation here if we want
     for unit in state["units"]:
+        # if dead, dont calculate any move.
+        if unit.health <= 0:
+            unit.health = 0
+            unit.move_type = -1
+            continue
         calculatedDamage = 0
         unit.target = 0
         match unit.move_type:
@@ -46,11 +51,15 @@ def advanceState(state: dict, seed: int, turn: int):
 
     if enemy.health <= 0:
         enemy.health = 0
+        enemy.move_type = -1
         return
     enemy.move_type = rng_move
     if rng_move == 2: return
 
     rng_unit = randint(0, len(state["units"]) - 1) # choose a random unit
+    # make sure the unit is actually alive
+    while (state["units"][rng_unit].health <= 0):
+        rng_unit = randint(0, len(state["units"]) - 1)
     enemy.target = rng_unit
     calculatedDamage = 0
     match rng_move:
@@ -65,3 +74,7 @@ def advanceState(state: dict, seed: int, turn: int):
     else:
         state["units"][rng_unit].health -= calculatedDamage
         enemy.dealt = calculatedDamage
+    
+    if state["units"][rng_unit].health <= 0:
+        state["units"][rng_unit].health = 0
+        state["units"][rng_unit].move_type = -1
