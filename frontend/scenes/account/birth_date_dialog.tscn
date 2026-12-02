@@ -1,0 +1,96 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/account/birth_date_dialog.gd" id="1"]
+[ext_resource type="FontFile" path="res://assets/VarelaRound-Regular.ttf" id="2_font"]
+
+[sub_resource type="Theme" id="Theme_form"]
+default_font = ExtResource("2_font")
+default_font_size = 22
+
+[sub_resource type="StyleBoxFlat" id="Style_continue"]
+bg_color = Color(0.17, 0.34, 0.52, 1)
+corner_radius_top_left = 6
+corner_radius_top_right = 6
+corner_radius_bottom_left = 6
+corner_radius_bottom_right = 6
+
+[node name="BirthDateDialog" type="ConfirmationDialog"]
+theme = SubResource("Theme_form")
+title = "Enter your date of birth"
+exclusive = true
+transient = true
+ok_button_text = "Create account"
+cancel_button_text = "Back"
+dialog_hide_on_ok = false
+script = ExtResource("1")
+
+[node name="Fields" type="VBoxContainer" parent="."]
+theme_override_constants/separation = 16
+
+[node name="Prompt" type="Label" parent="Fields"]
+custom_minimum_size = Vector2(330, 0)
+autowrap_mode = 3
+text = "Your birth date sets your shop access. You can save it only once."
+
+[node name="Selectors" type="HBoxContainer" parent="Fields"]
+theme_override_constants/separation = 12
+
+[node name="MonthField" type="VBoxContainer" parent="Fields/Selectors"]
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Fields/Selectors/MonthField"]
+text = "Month"
+
+[node name="Month" type="OptionButton" parent="Fields/Selectors/MonthField"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(175, 64)
+accessibility_name = "Birth month"
+
+[node name="DayField" type="VBoxContainer" parent="Fields/Selectors"]
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Fields/Selectors/DayField"]
+text = "Day"
+
+[node name="Day" type="OptionButton" parent="Fields/Selectors/DayField"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(89, 64)
+accessibility_name = "Birth day"
+
+[node name="YearField" type="VBoxContainer" parent="Fields/Selectors"]
+size_flags_horizontal = 3
+
+[node name="Label" type="Label" parent="Fields/Selectors/YearField"]
+text = "Year"
+
+[node name="Year" type="LineEdit" parent="Fields/Selectors/YearField"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(99, 64)
+placeholder_text = "YYYY"
+max_length = 4
+virtual_keyboard_type = 2
+accessibility_name = "Four-digit birth year"
+
+[node name="Message" type="Label" parent="Fields"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(330, 0)
+autowrap_mode = 3
+theme_override_colors/font_color = Color(0.79, 0.87, 1, 1)
+
+[node name="ReturningActions" type="HBoxContainer" parent="Fields"]
+unique_name_in_owner = true
+visible = false
+theme_override_constants/separation = 10
+
+[node name="Later" type="Button" parent="Fields/ReturningActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(110, 88)
+text = "Later"
+
+[node name="SaveAndContinue" type="Button" parent="Fields/ReturningActions"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(240, 88)
+size_flags_horizontal = 3
+theme_override_styles/normal = SubResource("Style_continue")
+theme_override_styles/hover = SubResource("Style_continue")
+text = "Save and continue"

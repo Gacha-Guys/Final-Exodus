@@ -16,11 +16,24 @@ class UnitXpGain(Enum):
     LOW = 100
     MED = 400
     HIGH = 1000
+    TOWI = 250
+    TOWII = 350
+    TOWIII = 450
+    TOWIV = 550
+    TOWV = 650
+    POWI = 50
+    POWII = 100
+    POWIII = 150
+    POWIV = 200
+    POWV = 250
 
 class UserXpGain(Enum):
     DAILY = 10
     QUEST = 50
     MISSION = 35
+
+
+
 
 def levelUnit(u : Unit, x : UnitXpGain):
     if isinstance(x, UnitXpGain):

@@ -12,7 +12,7 @@ def user(level=1, xp=0):
 
 
 def unit(level=1, xp=0):
-    return Unit(1, "Tester", 100, 10, 5, 10, [], level, xp, 1)
+    return Unit(1, "Tester", 100, 10, 5, 10, level, xp, 1)
 
 
 def test_unit_annotations_resolve_to_shared_struct():

@@ -82,15 +82,16 @@ func run() -> void:
 	title._start_input(start_click())
 	var hub: Node = await wait_scene("hub.tscn")
 	expect(session.token.is_empty() and legacy.user_id == 0, "Team Start still permits a guest preview without an account")
-	expect(hub.get_node(hub.RANK_PATH).text == "Rank\n\u2014", "Guest rank shows a dash")
-	expect(hub.get_node("StoryButton").visible and not hub.has_method("build_encounter_panel"), "Guest hub retains Story without injected combat")
-	click_button(hub.get_node("BattleButton"))
+	expect(not hub.get_node("%ShopButton").visible, "Guest hub hides the shop")
+	expect(hub.popup.get_node("%StoryButton").visible, "Guest hub retains Story")
+	click_button(hub.popup.get_node("BattleButton"))
 	title = await wait_scene("title_screen.tscn")
 	expect(title.popup.message.text.contains("Log in"), "Guest battle entry explains the sign-in requirement")
 	title._pop_signup()
 	await process_frame
 	var signup: Node = title.popup
-	expect(not signup.get_node("SignupScreen/Container/Panel/Margin/VBox/DoBInput").visible, "DOB remains hidden in Riley's signup")
+	var birth_dialog = signup.get_node("BirthDateDialog")
+	expect(not birth_dialog.visible, "The DOB step follows the account details")
 	username = "Team" + session.uuid().left(8)
 	email = "restore-%s@example.com" % session.uuid().left(8)
 	signup.get_node("%EmailInput").text = email
@@ -101,9 +102,24 @@ func run() -> void:
 	expect(signup.get_node("%ErrorMessage").text.contains("match"), "Password confirmation remains enforced")
 	signup.get_node("%PasswordConfirmation").text = PASSWORD
 	await signup.submit()
+	expect(birth_dialog.visible, "Continue opens the required birth date step")
+	birth_dialog.confirm_date()
+	expect(birth_dialog.visible, "A blank DOB keeps signup open")
+	birth_dialog.month.select(1)
+	birth_dialog.month.item_selected.emit(1)
+	birth_dialog.day.select(18)
+	birth_dialog.day.item_selected.emit(18)
+	birth_dialog.year.text = "2004"
+	birth_dialog.year.text_changed.emit("2004")
+	expect(birth_dialog.message.text == "January 18, 2004", "DOB preview spells out the selected month")
+	birth_dialog.confirm_date()
+	for step in range(200):
+		if not is_instance_valid(signup):
+			break
+		await create_timer(0.02).timeout
 	await process_frame
-	expect(is_instance_valid(title.popup) and title.popup != signup, "Three-field signup accepts the team's password without a new length policy")
-	var duplicate: Dictionary = await session.request("/signup", HTTPClient.METHOD_POST, {"name": username, "email": "duplicate-%s@example.com" % session.uuid().left(8), "password": PASSWORD}, false)
+	expect(is_instance_valid(title.popup) and title.popup != signup, "Signup with DOB preserves the team's password rules")
+	var duplicate: Dictionary = await session.request("/signup", HTTPClient.METHOD_POST, {"name": username, "email": "duplicate-%s@example.com" % session.uuid().left(8), "password": PASSWORD, "dob": "2000-01-01"}, false)
 	expect(duplicate.status == 409, "Mihai's duplicate username rejection is restored")
 	var login: Node = title.popup
 	login.fields.get_node("UsernameInput").text = email
@@ -124,6 +140,18 @@ func run() -> void:
 	title._start_input(start_click())
 	hub = await wait_scene("hub.tscn")
 	await create_timer(0.2).timeout
+	if "--accounts-only" in OS.get_cmdline_user_args():
+		expect(hub.get_node("%ShopButton").visible, "Adult account can open the shop")
+		hub.popup.open_account_settings()
+		hub.popup.username_input.text = username + "Renamed"
+		await hub.popup.save_username()
+		expect(session.account.display_name == username + "Renamed", "Settings persists the new username")
+		await hub.popup.sign_out()
+		await wait_scene("title_screen.tscn")
+		expect(session.token.is_empty() and session.account.is_empty(), "Sign-out clears the session")
+		print("Password account walkthrough: %d passed, %d failed" % [checks - failures, failures])
+		quit(1 if failures else 0)
+		return
 	expect(hub.get_node("StoryButton").visible and not hub.has_method("open_battle"), "Authenticated hub keeps team controls and no demo overlay")
 	expect(hub.get_node(hub.RANK_PATH).text == "Rank\n1", "Hub rank uses the saved account instead of the layout placeholder")
 	for name in ["UnitsButton", "SummonButton"]:

@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://1jishqwdy63d"]
+
+[ext_resource type="Script" uid="uid://bsttnxflx7s0p" path="res://scenes/units/powerup.gd" id="1_7v6mr"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="2_2d8kx"]
+
+[node name="Inventory" type="CanvasLayer" unique_id=860526813]
+layer = 100
+script = ExtResource("1_7v6mr")
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=325869981]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 98
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 98
+theme_override_constants/margin_bottom = 30
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer" unique_id=438328330]
+custom_maximum_size = Vector2(524, -1)
+layout_mode = 2
+
+[node name="ItemGrid" type="GridContainer" parent="MarginContainer/ScrollContainer" unique_id=1622561741]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4
+
+[node name="Label" type="Label" parent="." unique_id=631600466]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -163.0
+offset_top = -493.0
+offset_right = 163.0
+offset_bottom = -451.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("2_2d8kx")
+theme_override_font_sizes/font_size = 30
+text = "Pick a power up item"
+horizontal_alignment = 1
+vertical_alignment = 1

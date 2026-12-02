@@ -55,21 +55,37 @@ def test_legacy_login_issues_session_not_bare_id(cursor, monkeypatch):
 
 
 @pytest.mark.parametrize("extra", [{"dob": "1800-01-01"}, {"password": ""}, {"name": " "}])
-def test_signup_rejects_invalid_optional_fields(extra, monkeypatch):
+def test_signup_rejects_invalid_fields(extra, monkeypatch):
     create = MagicMock()
     monkeypatch.setattr(compat, "register", create)
-    body = {"name": "Player", "email": "player@example.com", "password": "validpassword", **extra}
+    body = {"name": "Player", "email": "player@example.com", "password": "validpassword", "dob": "2000-01-01", **extra}
     assert TestClient(app).post("/signup", json=body).status_code == 422
     create.assert_not_called()
 
 
-def test_signup_restores_team_contract_without_dob(monkeypatch):
+@pytest.mark.parametrize("route", ["/accounts", "/signup", "/auth/google/register"])
+@pytest.mark.parametrize("extra", [{}, {"dob": None}, {"dob": ""}, {"dob": 0}, {"dob": "2001-02-29"}, {"dob": "2999-01-01"}])
+def test_signup_requires_calendar_date(route, extra, monkeypatch):
+    from src import main
+    from src.rate_limit import RegistrationLimiter
+    monkeypatch.setattr(main, "limiter", RegistrationLimiter())
+    body = {"display_name": "Player", "email": "player@example.com", "password": "short"}
+    if route == "/signup":
+        body["name"] = body.pop("display_name")
+    elif route == "/auth/google/register":
+        body = {"display_name": "Player", "flow_id": "f" * 40, "poll_secret": "s" * 40}
+    response = TestClient(app).post(route, json=body | extra)
+    assert response.status_code == 422
+    assert [field["loc"] for field in response.json()["detail"]] == [["body", "dob"]]
+
+
+def test_signup_preserves_name_and_password_contract_with_dob(monkeypatch):
     create = MagicMock(return_value={"id": 7})
     monkeypatch.setattr(compat, "register", create)
-    body = {"name": "Player" * 40, "email": "player@example.com", "password": "short"}
+    body = {"name": "Player" * 40, "email": "player@example.com", "password": "short", "dob": "2008-02-29"}
     assert TestClient(app).post("/signup", json=body).status_code == 201
     registration = create.call_args.args[0]
-    assert registration.dob is None
+    assert registration.dob.isoformat() == body["dob"]
     assert registration.display_name == body["name"]
     assert registration.password.get_secret_value() == "short"
 

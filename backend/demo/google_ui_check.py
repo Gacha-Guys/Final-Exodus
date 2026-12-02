@@ -15,8 +15,11 @@ from src.local_test_target import require_local_test_database
 
 
 def main():
-    argparse.ArgumentParser(description=__doc__).parse_args()
-    load_dotenv(BACKEND / '.env.demo', override=True)
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument('--port', type=int, default=8009)
+    parser.add_argument('--env-file', type=Path, default=BACKEND / '.env.demo')
+    args = parser.parse_args()
+    load_dotenv(args.env_file, override=True)
     require_local_test_database()
 
     from src import google_auth, main as server
@@ -33,7 +36,7 @@ def main():
 
     google_auth.verified_identity = simulated_identity
     try:
-        uvicorn.run(server.app, host='127.0.0.1', port=8009,
+        uvicorn.run(server.app, host='127.0.0.1', port=args.port,
                     proxy_headers=False, access_log=False)
     except KeyboardInterrupt:
         pass

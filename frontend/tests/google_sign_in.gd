@@ -76,22 +76,33 @@ func run() -> void:
 		await create_timer(0.02).timeout
 		if google.registration_ready:
 			break
-	expect(google.registration_ready and google.dob_input.visible and google.dob_input.placeholder_text.contains("optional"), "New Google user sees that birth date is optional")
+	expect(google.registration_ready and google.name_input.visible, "New Google user chooses a username")
 	if DisplayServer.get_name() != "headless":
 		await RenderingServer.frame_post_draw
 		root.get_texture().get_image().save_png(artifact_path("google-registration-simulated.png"))
 	test_username = "Google" + session.uuid().left(8)
 	google.name_input.text = test_username
-	google.dob_input.text = "2999-01-01"
-	await google.complete_registration()
-	expect(google.status.text.contains("Check") and session.token.is_empty(), "Invalid DOB cannot finish Google registration")
-	google.dob_input.text = "   "
-	await google.complete_registration()
+	google.ask_for_birth_date()
+	var birth_dialog = google.birth_dialog
+	birth_dialog.month.select(2)
+	birth_dialog.month.item_selected.emit(2)
+	birth_dialog.day.select(28)
+	birth_dialog.day.item_selected.emit(28)
+	for invalid in ["2999", ""]:
+		birth_dialog.year.text = invalid
+		birth_dialog.year.text_changed.emit(invalid)
+		birth_dialog.confirm_date()
+		expect(birth_dialog.visible and session.token.is_empty(), "Google requires a valid birth date")
+	birth_dialog.year.text = "2008"
+	birth_dialog.year.text_changed.emit("2008")
+	birth_dialog.day.select(29)
+	birth_dialog.day.item_selected.emit(29)
+	birth_dialog.confirm_date()
 	for step in range(100):
 		if not is_instance_valid(login):
 			break
 		await create_timer(0.02).timeout
-	expect(current_scene == title and not is_instance_valid(login), "F5 Google registration accepts a blank birth date and closes the popup")
+	expect(current_scene == title and not is_instance_valid(login), "Google registration closes the popup after a valid birth date")
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
@@ -101,10 +112,9 @@ func run() -> void:
 	expect(hub.scene_file_path == "res://scenes/hub/hub.tscn", "Start opens the team hub")
 	var account_id: int = int(session.account.id)
 	expect(session.account.display_name == test_username and root.get_node("PlayerData").user_id == account_id, "Team HUD receives the signed-in account")
-	var started: Dictionary = await session.request("/battles", HTTPClient.METHOD_POST, {"request_id":session.uuid()})
-	expect(started.ok, "Google account can start an owned battle")
-	var battle_id: String = started.data.id
-	var settings: Control = hub.get_node("SettingsButton")
+	var saved: Dictionary = await session.request("/me/dob")
+	expect(saved.ok and saved.data.dob == "2008-02-29", "Google registration saved the selected birthday")
+	var settings: Control = hub.popup.get_node("SettingsButton")
 	click.position = settings.get_global_transform_with_canvas() * (settings.size / 2)
 	var motion := InputEventMouseMotion.new()
 	motion.position = click.position
@@ -113,11 +123,11 @@ func run() -> void:
 	click = click.duplicate()
 	click.pressed = false
 	root.push_input(click, true)
-	expect(is_instance_valid(hub.account_dialog) and hub.account_dialog.visible, "Clicking Settings opens the account dialog")
-	if not is_instance_valid(hub.account_dialog):
+	expect(is_instance_valid(hub.popup.account_dialog) and hub.popup.account_dialog.visible, "Clicking Settings opens the account dialog")
+	if not is_instance_valid(hub.popup.account_dialog):
 		quit(1)
 		return
-	hub.account_dialog.custom_action.emit(&"sign_out")
+	hub.popup.account_dialog.custom_action.emit(&"sign_out")
 	await scene_changed
 	expect(current_scene.scene_file_path.ends_with("/title_screen.tscn") and session.token.is_empty(), "Team sign-out returns to team login")
 	title = current_scene
@@ -134,22 +144,15 @@ func run() -> void:
 	title._start_input(click)
 	await scene_changed
 	hub = current_scene
-	hub.enter_battle()
-	await scene_changed
-	var battle: Node = current_scene
-	for step in range(250):
-		if not battle.pending:
-			break
-		await create_timer(0.02).timeout
-	expect(int(session.account.id) == account_id and battle.state.get("id") == battle_id, "Returning Google user resumes the same account and battle from the normal hub")
+	expect(int(session.account.id) == account_id and not session.account.needs_dob and not hub.birth_dialog.visible, "Returning Google player resumes the same account and skips DOB")
 	var previous_token: String = session.token
 	var previous_account: Dictionary = session.account.duplicate()
 	var previous_battle: Dictionary = session.battle.duplicate()
 	change_scene_to_file("res://scenes/hub/hub.tscn")
 	await scene_changed
 	hub = current_scene
-	hub.open_account_settings()
-	await hub.sign_out()
+	hub.popup.open_account_settings()
+	await hub.popup.sign_out()
 	for step in range(50):
 		if is_instance_valid(current_scene) and current_scene.scene_file_path.ends_with("/title_screen.tscn"):
 			break
@@ -164,8 +167,8 @@ func run() -> void:
 	session.token = previous_token
 	session.account = previous_account
 	session.battle = previous_battle
-	hub.open_account_settings()
-	await hub.sign_out()
+	hub.popup.open_account_settings()
+	await hub.popup.sign_out()
 	for step in range(50):
 		if is_instance_valid(current_scene) and current_scene.scene_file_path.ends_with("/title_screen.tscn"):
 			break

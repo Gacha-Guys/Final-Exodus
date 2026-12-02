@@ -1,6 +1,7 @@
 """Guarded local/shared storage; this module never applies migrations."""
 from contextlib import contextmanager
 import os
+import time
 
 from fastapi import HTTPException
 import pymysql
@@ -19,7 +20,14 @@ def transaction(*, identity_write=False):
     connection = None
     identity_locked = False
     try:
-        connection = database.connect()
+        for attempt in range(3): # multiple attempts since pulling was encountering database errors
+            try:
+                connection = database.connect()
+                break
+            except (pymysql.err.OperationalError, OSError):
+                if attempt == 2:
+                    raise
+                time.sleep(0.3)
         with connection.cursor(pymysql.cursors.DictCursor) as cursor:
             if identity_write:
                 # Serialize API username writes before any table read establishes a

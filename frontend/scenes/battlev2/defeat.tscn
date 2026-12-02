@@ -1,0 +1,100 @@
+[gd_scene format=3 uid="uid://bh6wprklnyatf"]
+
+[ext_resource type="Texture2D" uid="uid://cq0urxiugsuc5" path="res://assets/dark_background.svg" id="1_2ckq0"]
+[ext_resource type="Script" uid="uid://c0cdgfc3pjmqn" path="res://scenes/battlev2/defeat.gd" id="1_esxtv"]
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="2_esxtv"]
+[ext_resource type="PackedScene" uid="uid://c0w8741a4hxll" path="res://ui/button.tscn" id="3_2ckq0"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_6rob7"]
+bg_color = Color(0.10980392, 0.101960786, 0.2, 1)
+border_width_left = 4
+border_width_top = 4
+border_width_right = 4
+border_width_bottom = 4
+border_color = Color(0.72156864, 0.20392157, 0.24705882, 1)
+corner_radius_top_left = 25
+corner_radius_top_right = 25
+corner_radius_bottom_right = 25
+corner_radius_bottom_left = 25
+shadow_color = Color(0.72156864, 0.20392157, 0.24705882, 1)
+shadow_size = 12
+shadow_offset = Vector2(0.35, 0.35)
+
+[node name="Defeat" type="Control" unique_id=1175273243]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_esxtv")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=2147255750]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_2ckq0")
+
+[node name="MarginContainer" type="MarginContainer" parent="TextureRect" unique_id=1871433505]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 110
+theme_override_constants/margin_top = 200
+theme_override_constants/margin_right = 100
+theme_override_constants/margin_bottom = 200
+
+[node name="PanelContainer" type="PanelContainer" parent="TextureRect/MarginContainer" unique_id=296219721]
+custom_minimum_size = Vector2(500, 900)
+custom_maximum_size = Vector2(500, -1)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_6rob7")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="TextureRect/MarginContainer/PanelContainer" unique_id=720215360]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="placeholder" type="Container" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=418596457]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+
+[node name="Victory" type="Label" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1537714266]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9098039, 0.64705884, 0.64705884, 1)
+theme_override_fonts/font = ExtResource("2_esxtv")
+theme_override_font_sizes/font_size = 85
+text = "Defeat"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="placeholder2" type="Container" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=2050050958]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="YouBeat" type="Label" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=272729379]
+custom_maximum_size = Vector2(500, -1)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("2_esxtv")
+theme_override_font_sizes/font_size = 32
+text = "Your team perished against...."
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+
+[node name="placeholder3" type="Container" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=886899785]
+custom_minimum_size = Vector2(0, 200)
+layout_mode = 2
+
+[node name="TryAgain" parent="TextureRect/MarginContainer/PanelContainer/VBoxContainer" unique_id=1032644258 instance=ExtResource("3_2ckq0")]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(100, 80)
+custom_maximum_size = Vector2(150, -1)
+layout_mode = 2
+text = "Try again"
+font_size = 24

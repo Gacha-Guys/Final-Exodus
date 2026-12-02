@@ -1,56 +1,50 @@
 # Verification
 
-## Preserved tests and pure regressions
+## Account and Game Pass PR
 
-From `backend/` after installing requirements:
-
-```sh
-.venv/bin/python -m pytest -q
-.venv/bin/python -m pip check
-```
-
-Default discovery includes `tests/` and `demo/`. Database modules skip unless explicitly enabled. Original registration/account/scaffold/TLS tests remain alongside gacha selection/inventory rollback, user/unit cap boundaries, secure route compatibility, storage-profile and migration tests. Gacha tests preserve the 90/10 category boundary and duplicate inventory behavior. Deprecated dummy authentication stays disabled; real login is tested separately.
-
-## Disposable MySQL integration
-
-Run local setup first. From the checkout root:
+Use the backend virtual environment, Godot 4.7.2 and a fresh [local MySQL database](LOCAL_DEMO.md). Run these commands from the repository root with the virtual environment active.
 
 ```sh
-FINAL_EXODUS_RUN_DB_TESTS=1 FINAL_EXODUS_TEST_ENV_FILE="$PWD/backend/.env.demo" backend/.venv/bin/python -m pytest backend -q
-backend/.venv/bin/python backend/demo/restart_check.py
-backend/.venv/bin/python backend/demo/google_ui_check.py
+python -m pytest backend -q
+export FINAL_EXODUS_RUN_DB_TESTS=1
+export FINAL_EXODUS_TEST_ENV_FILE="$PWD/backend/.env.demo"
+python -m pytest backend/demo/test_demo_auth.py backend/demo/test_compatibility_db.py backend/demo/test_shop_access_db.py backend/tests/test_shop_access.py -q
+python -m pytest backend -q
 ```
 
-On Windows set the two environment variables before running the Python command. Opt-in suites reject remote hosts and any database other than the isolated `final_exodus_tyler_demo`. They cover actual hashing, duplicate username/email rejection, concurrent API identity writes, optional DOB, authenticated currency reads and rejection of retired currency writes, rollback, session isolation/revocation, forged JWTs, saved combat and simulated Google identities. They clean up their synthetic identities. Never point their cleanup at Aiven.
+In PowerShell set `$env:FINAL_EXODUS_RUN_DB_TESTS = '1'` and `$env:FINAL_EXODUS_TEST_ENV_FILE = (Resolve-Path 'backend/.env.demo').Path`.
 
-The restart driver uses a separate API process on 8008. The Google test API on 8009 simulates the provider and disables access logging. Once it is listening, run the walkthrough from a second terminal on macOS or Linux. Omit `--headless` for screenshots.
+The JWT and Google tests cover signed tokens, expiry, revocation, verified identities, registration, returning login, cancellation and email collisions. DOB and purchase tests cover age boundaries, competing writes, private Settings reads, earned-only summons, duplicate purchases and rollback.
+
+## December 1 account verification
+
+Tested on Windows with Python 3.12.14, MySQL 8.4.6 and Godot 4.7.2. The branch was compared with `5079706` on `Mihai-dev-the-second`.
+
+| Check | Result |
+| --- | --- |
+| Focused account, registration, JWT, Google, DOB, currency and Game Pass suites | 120 passed plus 12 subtests. The scope excludes six tests for the retired battle router. |
+| Full backend suite with local MySQL | 159 passed, 25 failed, 12 subtests passed. All 25 also failed on the base commit: 15 old gacha tests, four leveling tests and six old battle-route tests. The base had 34 failures. Updating the JWT regression to exercise current protected routes resolved nine. |
+| Godot password / simulated Google | 19 password walkthrough checks and 20 Google checks passed, including returning login and sign-out. |
+| Godot DOB and purchases | Eight signup checks, 17 returning-adult mouse checks at 480 × 854, 17 returning-minor simulated touch checks at 360 × 640, seven first-purchase checks and five earned-summon checks passed. |
+| Persistence | Fresh local setup and repeat initialization preserved the fixtures. A second API process on the same MySQL database returned the same three user IDs, saved birthday, pass, five fruits and post-summon balances. |
+| Manual evidence | The tester reported creating a live Google account and seeing the Game Pass reward in Items. Repeat Google consent, physical-phone input and shared Aiven writes were outside this formal run. |
+
+## Godot walkthroughs
+
+Start the main API for the password check. Set `FINAL_EXODUS_API_ORIGIN` to its loopback URL if you use a port other than 8000.
 
 ```sh
-FINAL_EXODUS_API_ORIGIN=http://127.0.0.1:8009 /path/to/Godot --headless --path frontend --script res://tests/google_sign_in.gd
+godot --headless --editor --path frontend --import
+godot --headless --path frontend --script res://tests/team_restoration.gd -- --accounts-only
 ```
 
-On Windows PowerShell, use the installed Godot executable and set the same loopback origin.
-
-```powershell
-$env:FINAL_EXODUS_API_ORIGIN = 'http://127.0.0.1:8009'
-& 'C:\path\to\Godot.exe' --headless --path frontend --script res://tests/google_sign_in.gd
-```
-
-Use a terminal without backend credentials loaded for the Godot command. Stop the test API with Ctrl+C after the walkthrough so it can remove the synthetic account. Cryptographic tests independently exercise signature verification.
-
-## Godot 4.7.2
+For simulated Google sign-in, start a fresh test API with `python backend/demo/google_ui_check.py --port 8013`. From another terminal:
 
 ```sh
-Godot --headless --editor --path frontend --import
-Godot --headless --path frontend --script res://tests/team_integration.gd
-Godot --headless --path frontend --script res://tests/battle_conflict_check.gd
-FINAL_EXODUS_API_ORIGIN=http://127.0.0.1:8000 Godot --headless --path frontend --script res://tests/team_restoration.gd
-FINAL_EXODUS_API_ORIGIN=http://127.0.0.1:8000 Godot --headless --path frontend --script res://tests/team_restoration.gd -- --small
+FINAL_EXODUS_API_ORIGIN=http://127.0.0.1:8013 godot --headless --path frontend --script res://tests/google_sign_in.gd
 ```
 
-Start the API first, for example `Server.py --env-file .env.demo` on default port 8000. The team-restoration driver covers the normal F5 flow: hidden DOB and the password-only fallback when Google is unconfigured, three-field signup, duplicate username rejection, successful login remaining on title until Start, guest preview, preserved hub navigation, and the read-only shop. The same driver covers Settings username changes, timed rounds, saved-battle re-entry, and return to the title when the session expires. Let `--import` finish and quit by itself; adding `--quit` can exit before a fresh clone finishes importing assets. Inspect import output for script errors even when the process exits 0. Run native UI drivers sequentially and inspect screenshots at both sizes. Restart the isolated local test API between walkthrough drivers, or wait at least 60 seconds: their combined signup/login attempts can exceed the 20-attempt authentication limit even when run sequentially. Keep the limiter enabled; do not run concurrent walkthroughs against one test API. `FINAL_EXODUS_TEST_ARTIFACT_DIR=/absolute/external/path` writes UI JSON/images outside historical checked-in evidence. UI runs create synthetic accounts in the selected development database; cleanup is deliberate.
-
-The battle conflict regression starts its own loopback HTTP fixture on a free port and needs no database. It checks that a failed refresh after a conflict blocks attacks until a retry reads newer state.
+That driver covers new registration, required DOB, returning login and online/offline sign-out. Live Google consent requires a registered callback. The [manual checklist](DOB_SHOP_ACCESS.md) covers mouse/touch DOB entry, the Game Pass and restricted summons.
 
 ## Shared migration and smoke checks
 
@@ -60,10 +54,6 @@ Follow SHARED_STORAGE.md: private backup, restore/rehearsal against actual schem
 
 `tests/integration_registration.py` still tests the historical `src.accounts` accounts/wallets module with explicitly supplied development credentials. It is excluded from ordinary discovery and is not the supported Users/Currency API acceptance test. Preserve its module/tests without running this old cleanup against the new shared schema.
 
-## October 27 teammate-restoration verification
+## Historical results
 
-The restored implementation passed **145 backend tests plus 12 subtests** against disposable local MySQL; default discovery passed **101 tests plus 12 subtests**, with three database modules skipped. Godot 4.7.2 passed 22 offline integration checks, 27 restored-team UI checks at each portrait size and 44 optional-combat checks at each size. The simulated Google driver passed 8 checks, and all 5 actual-process restart checks passed. The code commit also passed GitHub CI on Python 3.12 and 3.14, and an actual default-port launcher/client run passed the 27 team-flow checks without an API-origin override. Separate scoped Aiven smoke checks passed 36 checks, including preservation of all nine original table row sets and rejection of shared currency updates even with the local flag set. No new shared DDL was applied during restoration. These checks do not verify a second teammate’s machine, real mobile input, public hosting or a new live Google round trip. Historical October 26 evidence remains in [VALIDATION.md](review/VALIDATION.md).
-
-## PR22/23 integration follow-up
-
-The combined Riley/Mihai/integration candidate preserves Riley's PR22 shop scene exactly and all four Mihai currency amounts (50/200/500/999) inside the existing guarded local prototype. It passes145 backend tests+12subtests,25 offline adapter checks and31 native team-flow checks at each size. These checks supplement the earlier restoration results above. Shared currency updates remain blocked.
+Earlier saved-combat, gacha and shared-storage results apply to their original revisions. The [October validation record](review/VALIDATION.md) and [earlier PR notes](review/PR_DRAFTS.md) preserve that context.

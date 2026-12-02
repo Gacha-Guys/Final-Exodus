@@ -1,0 +1,75 @@
+[gd_scene format=3 uid="uid://cc0phv7vkw0ly"]
+
+[ext_resource type="Script" uid="uid://c6meratqsidde" path="res://scenes/story/scripts/story_page.gd" id="1_g08n4"]
+[ext_resource type="Texture2D" uid="uid://cq0urxiugsuc5" path="res://assets/dark_background.svg" id="2_mghgr"]
+[ext_resource type="FontFile" uid="uid://eugmrge5xpgf" path="res://assets/VarelaRound-Regular.ttf" id="3_36qvt"]
+[ext_resource type="PackedScene" uid="uid://c0w8741a4hxll" path="res://ui/button.tscn" id="4_46j0p"]
+
+[sub_resource type="LabelSettings" id="LabelSettings_aqapl"]
+font = ExtResource("3_36qvt")
+font_size = 32
+
+[node name="Control" type="Control" unique_id=1273580920]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_g08n4")
+
+[node name="TextureRect" type="TextureRect" parent="." unique_id=328300899]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("2_mghgr")
+
+[node name="Content" type="Label" parent="." unique_id=2054869838]
+unique_name_in_owner = true
+custom_maximum_size = Vector2(630, -1)
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -315.0
+offset_top = -565.0
+offset_right = 315.0
+offset_bottom = 440.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = SubResource("LabelSettings_aqapl")
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="Next" parent="." unique_id=1032644258 instance=ExtResource("4_46j0p")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+offset_left = -255.0
+offset_top = -158.0
+offset_right = -92.0
+offset_bottom = -93.0
+grow_horizontal = 0
+grow_vertical = 0
+text = "next"
+
+[node name="Back" parent="." unique_id=1706349827 instance=ExtResource("4_46j0p")]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+offset_left = -81.5
+offset_top = -161.0
+offset_right = 81.5
+offset_bottom = -96.0
+grow_vertical = 0
+text = "back"

@@ -93,7 +93,8 @@ def test_forged_jwt_denied_even_if_recorded_in_database(isolated_test_accounts, 
         cursor.execute('INSERT INTO DemoSessions(token_hash,u_id,expires_at) VALUES(%s,%s,%s)',
                        (tokens.token_hash(forged), account['id'], datetime.now()+timedelta(hours=1)))
     assert client.get('/me', headers={'Authorization':'Bearer '+forged}).status_code == 401
-    assert client.get('/battles/current', headers={'Authorization':'Bearer '+forged}).status_code == 401
+    assert client.get('/me/dob', headers={'Authorization':'Bearer '+forged}).status_code == 401
+    assert client.post('/battles/init', json={'stage_id':1}, headers={'Authorization':'Bearer '+forged}).status_code == 401
 
 
 def test_missing_signing_key_fails_closed(isolated_test_accounts, monkeypatch):

@@ -1,0 +1,47 @@
+[gd_scene format=3 uid="uid://c3arcfbimuq2b"]
+
+[ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="1_ci6an"]
+[ext_resource type="Script" uid="uid://t5s4c3yp3s6h" path="res://scenes/units/party.gd" id="1_q74wd"]
+
+[node name="Party" type="CanvasLayer" unique_id=360743635]
+layer = 100
+script = ExtResource("1_q74wd")
+
+[node name="Label" type="Label" parent="." unique_id=772225770]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -163.0
+offset_top = -189.0
+offset_right = 163.0
+offset_bottom = -147.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_fonts/font = ExtResource("1_ci6an")
+theme_override_font_sizes/font_size = 30
+text = "Pick a Team member to replace"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="MarginContainer" type="MarginContainer" parent="." unique_id=640455972]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_bottom = -120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 98
+theme_override_constants/margin_top = 500
+theme_override_constants/margin_right = 98
+theme_override_constants/margin_bottom = 30
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer" unique_id=1455285985]
+custom_maximum_size = Vector2(524, -1)
+layout_mode = 2
+
+[node name="UnitGrid" type="GridContainer" parent="MarginContainer/ScrollContainer" unique_id=1855529292]
+unique_name_in_owner = true
+layout_mode = 2
+columns = 4

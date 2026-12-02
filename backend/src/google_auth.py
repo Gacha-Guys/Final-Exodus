@@ -1,6 +1,5 @@
 """Google OpenID Connect through the system browser."""
 from dataclasses import dataclass
-from datetime import date
 import base64
 import hashlib
 import os
@@ -15,9 +14,9 @@ from google.auth.exceptions import GoogleAuthError
 from google.auth.transport.requests import Request as GoogleRequest
 from google.oauth2 import id_token
 import httpx
-from pydantic import EmailStr, Field, SecretStr, TypeAdapter, field_validator
+from pydantic import EmailStr, Field, SecretStr, TypeAdapter
 
-from .account_routes import Body, Name, Registration, require_available_name
+from .account_routes import BirthDate, Body, Name, require_available_name
 from .game_store import transaction
 from .session_tokens import issue_session
 
@@ -48,11 +47,8 @@ class FlowKey(Body):
     poll_secret: SecretStr = Field(min_length=40, max_length=128)
 
 
-class GoogleRegistration(FlowKey, Name):
-    dob: date | None = None
-
-    # Reuse the same DOB rules as email registration.
-    _valid_dob = field_validator("dob")(Registration.valid_birth_date.__func__)
+class GoogleRegistration(FlowKey, Name, BirthDate):
+    pass
 
 
 def google_enabled():
