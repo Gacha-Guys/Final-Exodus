@@ -13,6 +13,7 @@ var u1: Array[Button]
 var u2: Array[Button]
 var u3: Array[Button]
 
+var alive: int = 3
 
 var u1StartPos: Vector2
 var u2StartPos: Vector2
@@ -56,13 +57,15 @@ func _on_move_pressed(unit_index: int, move_type: int):
 				$Unit3.statusPopup("GUARD")
 	battleEngine.doMove(unit_index, move_type)
 	t += 1
-	if (t >= 3):
+	if (t >= alive):
 		t = 0
 		var state = await battleEngine.finishTurn()
 		if (state["delta"]["enemies"][0].move_type == 2):
 			$Enemy.statusPopup("GUARD")
 		var i = 0
 		for unit in [$Unit1, $Unit2, $Unit3]:
+			if state["delta"]["units"][i].move_type == -1:
+				continue
 			if state["delta"]["units"][i].move_type != 2:
 				var tween = create_tween()
 				tween.tween_property(unit, "position", eStartPos - Vector2(64, 0), 0.3)
@@ -85,22 +88,35 @@ func _on_move_pressed(unit_index: int, move_type: int):
 			i += 1
 			unit.play("idle")
 		
-		if (state["delta"]["enemies"][0].move_type != 2):
+		if (state["delta"]["enemies"][0].move_type != 2 && state["delta"]["enemies"][0].move_type != -1):
 			$Enemy.play("attack")
 			var tween = create_tween()
 			tween.tween_property($Enemy, "position", [u1StartPos, u2StartPos, u3StartPos][state["delta"]["enemies"][0].targetIndex] + Vector2(64, 0), 0.3)
 			await tween.finished
 			[$Unit1, $Unit2, $Unit3][state["delta"]["enemies"][0].targetIndex].statusPopup(str(state["delta"]["enemies"][0].dealt))
+			[$GridContainer/Unitstatus, $GridContainer/Unitstatus2, $GridContainer/Unitstatus3][state["delta"]["enemies"][0].targetIndex].Health -= state["delta"]["units"][state["delta"]["enemies"][0].targetIndex].damage
 			tween = create_tween()
 			tween.tween_property($Enemy, "position", eStartPos, 0.3)
 			await tween.finished
 			$Enemy.play("idle")
 		
 		await _gameover_check(await battleEngine.syncServer(state["state"]))
-		
-		enableGroup(u1)
-		enableGroup(u2)
-		enableGroup(u3)
+		alive = 0
+		if state["delta"]["units"][0].move_type != -1:
+			enableGroup(u1)
+			alive += 1
+		else:
+			$Unit1.visible = false
+		if state["delta"]["units"][1].move_type != -1:
+			enableGroup(u2)
+			alive += 1
+		else:
+			$Unit2.visible = false
+		if state["delta"]["units"][2].move_type != -1:
+			enableGroup(u3)
+			alive += 1
+		else:
+			$Unit3.visible = false
 
 # Called when the node enters the scene tree for the first time.
 func _ready() -> void:
@@ -123,6 +139,7 @@ func _ready() -> void:
 	$GridContainer/guard2.pressed.connect(_on_move_pressed.bind(1, 2))
 	$GridContainer/guard3.pressed.connect(_on_move_pressed.bind(2, 2))
 	
+	
 	u1 = [$GridContainer/basic1, $GridContainer/special1, $GridContainer/guard1]
 	u2 = [$GridContainer/basic2, $GridContainer/special2, $GridContainer/guard2]
 	u3 = [$GridContainer/basic3, $GridContainer/special3, $GridContainer/guard3]
@@ -140,12 +157,22 @@ func _ready() -> void:
 	if not PlayerData.stage:
 		print("blow it up")
 		return
-	await battleEngine.startBattle(PlayerData.stage)
+	var initial = await battleEngine.startBattle(PlayerData.stage)
 	print("Ready!")
 	enableGroup(u1)
 	enableGroup(u2)
 	enableGroup(u3)
+	$GridContainer/Unitstatus.Name = initial["units"][0].name
+	$GridContainer/Unitstatus2.Name = initial["units"][1].name
+	$GridContainer/Unitstatus3.Name = initial["units"][2].name
 	
+	$GridContainer/Unitstatus.Health = initial["units"][0].health
+	$GridContainer/Unitstatus2.Health = initial["units"][1].health
+	$GridContainer/Unitstatus3.Health = initial["units"][2].health
+	
+	$GridContainer/Unitstatus.maxHealth = initial["units"][0].health
+	$GridContainer/Unitstatus2.maxHealth = initial["units"][1].health
+	$GridContainer/Unitstatus3.maxHealth = initial["units"][2].health
 	
 	"""
 	var response = await GameSession.request("/battles/init", HTTPClient.METHOD_POST, {stage_id=1})

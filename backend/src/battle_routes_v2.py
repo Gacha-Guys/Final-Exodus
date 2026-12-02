@@ -38,7 +38,7 @@ class Start(Body):
 # Move 0 = Basic
 # Move 1 = Special
 # Move 2 = Guard/Pass
-
+# Move -1 = Invalid/Dead
 class State(Body):
     enemies: list[BattleUnit]
     units: list[BattleUnit]
@@ -86,10 +86,10 @@ def init(body: Start, authorization: str | None = Depends(authorization_header))
             BattleUnit(
                 id=-1,
                 name=stage_info["name"],
-                health=stage_info["health"],
-                attack=stage_info["attack"],
-                defense=stage_info["defense"],
-                speed=stage_info["speed"],
+                health=int(stage_info["health"] * (1 + stage_info["level"] * 0.1)),
+                attack=int(stage_info["attack"] * (1 + stage_info["level"] * 0.1)),
+                defense=int(stage_info["defense"] * (1 + stage_info["level"] * 0.1)),
+                speed=int(stage_info["speed"] * (1 + stage_info["level"] * 0.1)),
                 level=stage_info["level"],
                 experience=1,
                 multiplier=stage_info["multiplier"],
@@ -109,10 +109,10 @@ def init(body: Start, authorization: str | None = Depends(authorization_header))
                 BattleUnit(
                     id=party_info[i]["c_id"],
                     name=party_info[i]["name"],
-                    health=party_info[i]["health"],
-                    attack=stage_info["attack"],
-                    defense=party_info[i]["defense"],
-                    speed=party_info[i]["speed"],
+                    health=int(party_info[i]["health"] * (1 + party_info[i]["level"] * 0.1)),
+                    attack=int(stage_info["attack"] * (1 + party_info[i]["level"] * 0.1)),
+                    defense=int(party_info[i]["defense"] * (1 + party_info[i]["level"] * 0.1)),
+                    speed=int(party_info[i]["speed"] * (1 + party_info[i]["level"] * 0.1)),
                     level=party_info[i]["level"],
                     experience=party_info[i]["exp"],
                     multiplier=party_info[i]["multiplier"],
@@ -153,7 +153,6 @@ def submit_turn(body: State, authorization: str | None = Depends(authorization_h
         "units": [asdict(unit) for unit in _ongoing_battles[user_id]["units"]],
         "enemies": [asdict(enemy) for enemy in _ongoing_battles[user_id]["enemies"]]
     }
-
     if (hashState(server_state) == hashState(body.model_dump())):
         print("All is well!")
     else:
