@@ -1,6 +1,5 @@
 from dataclasses import dataclass
 import random
-from random import randint
 import math
 
 # Struct for units and enemies
@@ -9,7 +8,7 @@ class Unit:
     id: int
     name: str
     index: int
-    health: int
+    health: float
     attack: int
     defense: int
     speed: int
@@ -18,15 +17,15 @@ class Unit:
     multiplier: float
     move_type: int
     target: int
-    dealt: int
+    dealt: float
 
 def advanceState(state: dict, seed: int, turn: int):
     """
     Takes the queries and applies them to the current stage enemy.
     """
-    random.seed(seed + turn)
+    rng = random.Random(seed + turn)
     enemy = state["enemies"][0]
-    rng_move = randint(0, 2)    # Enemy move type
+    rng_move = rng.randint(0, 2)    # Enemy move type
     # can also do damage validation here if we want
     for unit in state["units"]:
         # if dead, dont calculate any move.
@@ -56,10 +55,10 @@ def advanceState(state: dict, seed: int, turn: int):
     enemy.move_type = rng_move
     if rng_move == 2: return
 
-    rng_unit = randint(0, len(state["units"]) - 1) # choose a random unit
+    rng_unit = rng.randint(0, len(state["units"]) - 1) # choose a random unit
     # make sure the unit is actually alive
     while (state["units"][rng_unit].health <= 0):
-        rng_unit = randint(0, len(state["units"]) - 1)
+        rng_unit = rng.randint(0, len(state["units"]) - 1)
     enemy.target = rng_unit
     calculatedDamage = 0
     match rng_move:

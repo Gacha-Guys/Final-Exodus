@@ -13,7 +13,7 @@ var experience: int
 var multiplier: float
 var move_type: int
 var target: int
-var dealt: int
+var dealt: float
 
 func _init(data: Dictionary):
 	id = int(data["id"])
@@ -28,7 +28,7 @@ func _init(data: Dictionary):
 	multiplier = data["multiplier"]
 	move_type = int(data["move_type"])
 	target = int(data["target"])
-	dealt = int(data["dealt"])
+	dealt = float(data["dealt"])
 	
 func toDict():
 	return {

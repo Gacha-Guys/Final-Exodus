@@ -60,10 +60,14 @@ func _on_move_pressed(unit_index: int, move_type: int):
 	if (t >= alive):
 		t = 0
 		var state = await battleEngine.finishTurn()
+		if state.is_empty():
+			show_battle_error()
+			return
 		if (state["delta"]["enemies"][0].move_type == 2):
 			$Enemy.statusPopup("GUARD")
-		var i = 0
-		for unit in [$Unit1, $Unit2, $Unit3]:
+		var sprites := [$Unit1, $Unit2, $Unit3]
+		for i in sprites.size():
+			var unit = sprites[i]
 			if state["delta"]["units"][i].move_type == -1:
 				continue
 			if state["delta"]["units"][i].move_type != 2:
@@ -85,7 +89,6 @@ func _on_move_pressed(unit_index: int, move_type: int):
 					$Enemy.statusPopup(str(state["delta"]["units"][2].dealt))
 					return_tween.tween_property(unit, "position", u3StartPos, 0.3)
 				await return_tween.finished
-			i += 1
 			unit.play("idle")
 		
 		if (state["delta"]["enemies"][0].move_type != 2 && state["delta"]["enemies"][0].move_type != -1):
@@ -94,25 +97,28 @@ func _on_move_pressed(unit_index: int, move_type: int):
 			tween.tween_property($Enemy, "position", [u1StartPos, u2StartPos, u3StartPos][state["delta"]["enemies"][0].targetIndex] + Vector2(64, 0), 0.3)
 			await tween.finished
 			[$Unit1, $Unit2, $Unit3][state["delta"]["enemies"][0].targetIndex].statusPopup(str(state["delta"]["enemies"][0].dealt))
-			[$GridContainer/Unitstatus, $GridContainer/Unitstatus2, $GridContainer/Unitstatus3][state["delta"]["enemies"][0].targetIndex].Health -= state["delta"]["units"][state["delta"]["enemies"][0].targetIndex].damage
+			[$GridContainer/Unitstatus, $GridContainer/Unitstatus2, $GridContainer/Unitstatus3][state["delta"]["enemies"][0].targetIndex].Health = ceili(battleEngine.units[state["delta"]["enemies"][0].targetIndex].health)
 			tween = create_tween()
 			tween.tween_property($Enemy, "position", eStartPos, 0.3)
 			await tween.finished
 			$Enemy.play("idle")
 		
-		await _gameover_check(await battleEngine.syncServer(state["state"]))
+		var phase := battleEngine.phase()
+		if phase != GamePhase.Phase.ONGOING:
+			await _gameover_check(phase)
+			return
 		alive = 0
-		if state["delta"]["units"][0].move_type != -1:
+		if battleEngine.units[0].health > 0:
 			enableGroup(u1)
 			alive += 1
 		else:
 			$Unit1.visible = false
-		if state["delta"]["units"][1].move_type != -1:
+		if battleEngine.units[1].health > 0:
 			enableGroup(u2)
 			alive += 1
 		else:
 			$Unit2.visible = false
-		if state["delta"]["units"][2].move_type != -1:
+		if battleEngine.units[2].health > 0:
 			enableGroup(u3)
 			alive += 1
 		else:
@@ -155,9 +161,11 @@ func _ready() -> void:
 	disableGroup(u2)
 	disableGroup(u3)
 	if not PlayerData.stage:
-		print("blow it up")
-		return
+		PlayerData.set_stage(1)
 	var initial = await battleEngine.startBattle(PlayerData.stage)
+	if initial.is_empty():
+		show_battle_error()
+		return
 	print("Ready!")
 	enableGroup(u1)
 	enableGroup(u2)
@@ -214,6 +222,18 @@ func _ready() -> void:
 	print(response)
 	"""
 
+
+func show_battle_error() -> void:
+	if not is_inside_tree() or GameSession.token.is_empty():
+		return
+	var dialog := AcceptDialog.new()
+	dialog.title = "Battle interrupted"
+	dialog.dialog_text = "The battle server could not finish this request. Restart this stage to try again."
+	dialog.ok_button_text = "Restart stage"
+	add_child(dialog)
+	dialog.confirmed.connect(get_tree().reload_current_scene)
+	dialog.canceled.connect(get_tree().reload_current_scene)
+	dialog.popup_centered()
 
 func _gameover_check(phase: GamePhase.Phase) -> void:
 	match phase:

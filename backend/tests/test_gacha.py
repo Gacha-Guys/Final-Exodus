@@ -1,99 +1,103 @@
-"""Deterministic coverage of Mihai's banner and inventory prototype; no database."""
-from collections import deque
-from unittest.mock import Mock
+"""Exercise the current summon pool, inventory writes and transaction boundary."""
+from unittest.mock import MagicMock, Mock
 
 import pytest
+from fastapi import HTTPException
 
-from src import Gacha
+from src import Gacha, banner, game_store
 
 
-@pytest.mark.parametrize("draw,category,choices", [
-    (1, "item", [(1, "Potion"), (2, "Boots")]),
-    (90, "item", [(1, "Potion"), (2, "Boots")]),
-    (91, "character", [(7, "Knight"), (8, "Mage")]),
-    (100, "character", [(7, "Knight"), (8, "Mage")]),
+@pytest.mark.parametrize("draw,kind,expected_id", [
+    (1, "item", 23), (95, "item", 23),
+    (96, "character", 8), (100, "character", 8),
 ])
-def test_roll_keeps_90_10_boundary_and_uses_uniform_category_choice(monkeypatch, draw, category, choices):
-    banner = Gacha.Unit_banner([(7, "Knight"), (8, "Mage")], [(1, "Potion"), (2, "Boots")],
-                               [(90, "item"), (100, "character")])
-    randint = Mock(return_value=draw)
-    choice = Mock(side_effect=lambda entries: entries[-1])
-    monkeypatch.setattr(Gacha.random, "randint", randint)
-    monkeypatch.setattr(Gacha.random, "choice", choice)
-    assert banner.roll() == [choices[-1], category]
-    randint.assert_called_once_with(1, 100)
-    choice.assert_called_once_with(choices)
+def test_banner_boundaries(monkeypatch, draw, kind, expected_id):
+    # Category uses a 1..100 draw. Items use a second draw from the catalog.
+    monkeypatch.setattr(banner.random, "randint", lambda lo, hi: draw if hi == 100 else hi)
+    monkeypatch.setattr(banner.random, "choice", lambda choices: choices[-1])
+    assert banner.roll(1, [7, 8], []) == [[expected_id, kind]]
 
 
-@pytest.mark.parametrize("characters,items,message", [([], [(1, "Potion")], "No characters"),
-                                                        ([(1, "Knight")], [], "No items")])
-def test_empty_banner_pool_is_rejected(characters, items, message):
-    with pytest.raises(ValueError, match=message):
-        Gacha.Unit_banner(characters, items, [(90, "item"), (100, "character")])
+@pytest.mark.parametrize("available,owned", [([], []), ([7], [7])])
+def test_character_roll_without_an_available_unit_falls_back_to_item(monkeypatch, available, owned):
+    monkeypatch.setattr(banner.random, "randint", lambda lo, hi: hi)
+    assert banner.roll(1, available, owned) == [[23, "item"]]
 
 
-def connection(rows=(), items=()):
-    db = Mock()
-    cursor = db.cursor.return_value
-    cursor.fetchone.side_effect = deque(rows)
-    cursor.fetchall.return_value = items
-    return db, cursor
+def test_multi_pull_does_not_duplicate_characters(monkeypatch):
+    monkeypatch.setattr(banner.random, "randint", lambda lo, hi: hi)
+    assert banner.roll(2, [7], []) == [[7, "character"], [23, "item"]]
 
 
-def test_build_banner_binds_ids_and_closes_cursor():
-    db, cursor = connection([(7, "Knight")], [(1, "Potion"), (2, "Boots")])
-    banner = Gacha.build_banner(db, 7, 5)
-    assert banner.characters == [(7, "Knight")]
-    assert banner.items == [(1, "Potion"), (2, "Boots")]
-    assert banner.rates == [(90, "item"), (100, "character")]
-    assert [call.args[1] for call in cursor.execute.call_args_list] == [(7,), (5,)]
-    cursor.close.assert_called_once()
-    db.commit.assert_not_called()
+def test_catalog_loads_names_and_only_playable_character_ids(monkeypatch):
+    monkeypatch.setattr(Gacha, "CACHE", {})
+    cursor = Mock()
+    cursor.fetchall.side_effect = [
+        [{"id": 7, "name": "Knight"}, {"id": 8, "name": "Enemy"}],
+        [{"id": 7}], [{"id": 1, "name": "Potion"}],
+    ]
+    Gacha.load_cache(cursor)
+    Gacha.load_cache(cursor)
+    assert cursor.execute.call_count == 3
+    assert "is_enemy=0" in cursor.execute.call_args_list[1].args[0]
+    assert Gacha.CACHE["data"]["valid_characters"] == [7]
+    assert Gacha.get_name("character", 7) == "Knight"
+    assert Gacha.get_name("item", 1) == "Potion"
 
 
-def test_build_banner_closes_cursor_when_query_fails():
-    db, cursor = connection()
-    cursor.execute.side_effect = RuntimeError("database unavailable")
-    with pytest.raises(RuntimeError, match="database unavailable"):
-        Gacha.build_banner(db, 1, 5)
-    cursor.close.assert_called_once()
+def test_failed_catalog_read_can_be_retried(monkeypatch):
+    monkeypatch.setattr(Gacha, "CACHE", {})
+    cursor = Mock()
+    cursor.fetchall.side_effect = OSError("read interrupted")
+    with pytest.raises(OSError):
+        Gacha.load_cache(cursor)
+    assert "data" not in Gacha.CACHE
 
 
-@pytest.mark.parametrize("result,existing,statement,args", [
-    ([(7, "Knight"), "character"], None, "INSERT INTO C_owned", (42, 7)),
-    ([(1, "Potion"), "item"], None, "INSERT INTO I_owned", (42, 1, 1)),
-    ([(1, "Potion"), "item"], (3,), "UPDATE I_owned", (42, 1)),
-])
-def test_inventory_roll_preserves_character_or_item_award(result, existing, statement, args):
-    db, cursor = connection([existing])
-    Gacha.award_roll(db, 42, result)
-    assert cursor.execute.call_args_list[0].args[1] == (42, result[0][0])
-    assert cursor.execute.call_args_list[-1].args[0].startswith(statement)
-    assert cursor.execute.call_args_list[-1].args[1] == args
-    db.commit.assert_called_once()
-    db.rollback.assert_not_called()
-    cursor.close.assert_called_once()
-    db.close.assert_not_called()  # The caller owns its connection.
+def test_inventory_awards_bind_owner_and_stack_repeat_items():
+    cursor = Mock()
+    Gacha.award_results(cursor, 42, [[7, "character"], [1, "item"], [1, "item"]])
+    character_write, item_write = cursor.executemany.call_args_list
+    assert character_write.args[0].startswith("INSERT INTO C_owned")
+    assert character_write.args[1] == [(42, 7)]
+    assert item_write.args[0].startswith("INSERT INTO I_owned")
+    assert "ON DUPLICATE KEY UPDATE" in item_write.args[0]
+    assert item_write.args[1] == [(42, 1, 2)]
 
 
-def test_duplicate_character_is_not_awarded_twice():
-    db, cursor = connection([(7,)])
-    Gacha.award_roll(db, 42, [(7, "Knight"), "character"])
-    assert cursor.execute.call_count == 1
-    db.commit.assert_called_once()
-    cursor.close.assert_called_once()
-
-
-@pytest.mark.parametrize("failure", ["select", "write", "commit"])
-def test_inventory_failure_rolls_back_and_closes_cursor(failure):
-    db, cursor = connection([None])
-    if failure == "select":
-        cursor.execute.side_effect = RuntimeError("interrupted")
-    elif failure == "write":
-        cursor.execute.side_effect = [None, RuntimeError("interrupted")]
+@pytest.mark.parametrize("failure", ["read", "write", "missing_item", "commit", None])
+def test_summon_commits_only_a_complete_award(monkeypatch, failure):
+    db = MagicMock()
+    cursor = db.cursor.return_value.__enter__.return_value
+    monkeypatch.setenv("FINAL_EXODUS_STORAGE_PROFILE", "local-demo")
+    monkeypatch.setenv("FINAL_EXODUS_DB_HOST", "localhost")
+    monkeypatch.setenv("FINAL_EXODUS_DB", "final_exodus_tyler_demo")
+    monkeypatch.setattr(game_store.database, "connect", lambda: db)
+    monkeypatch.setattr(Gacha, "authenticate", lambda cursor, token: 42)
+    spend = Mock()
+    monkeypatch.setattr(Gacha, "spend_summon_gems", spend)
+    monkeypatch.setattr(Gacha, "CACHE", {"data": {
+        "valid_characters": [], "characters": {}, "items": {1: "Potion"},
+    }})
+    monkeypatch.setattr(Gacha, "roll", lambda count, valid, owned: [[2 if failure == "missing_item" else 1, "item"]])
+    cursor.fetchall.return_value = []
+    if failure == "read":
+        cursor.execute.side_effect = OSError()
+    if failure == "write":
+        cursor.executemany.side_effect = OSError()
+    if failure == "commit":
+        db.commit.side_effect = OSError()
+    if failure:
+        with pytest.raises(HTTPException) as error:
+            Gacha.summon(Gacha.Pull(count=1), "test")
+        assert error.value.status_code == 503
+        db.rollback.assert_called_once()
     else:
-        db.commit.side_effect = RuntimeError("interrupted")
-    with pytest.raises(RuntimeError, match="interrupted"):
-        Gacha.award_roll(db, 42, [(1, "Potion"), "item"])
-    db.rollback.assert_called_once()
-    cursor.close.assert_called_once()
+        assert Gacha.summon(Gacha.Pull(count=1), "test") == {
+            "results": [{"name": "Potion", "type": "item", "id": 1}]
+        }
+        db.commit.assert_called_once()
+        db.rollback.assert_not_called()
+    spend.assert_called_once_with(cursor, 42, 100)
+    db.cursor.return_value.__exit__.assert_called_once()
+    db.close.assert_called_once()
