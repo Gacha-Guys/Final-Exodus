@@ -256,6 +256,13 @@ def update_currency(body: Currency, authorization: str | None = Depends(authoriz
         return profile(cursor, user_id)
 
 
+@router.delete("/sessions/current", status_code=204)
+def logout(authorization: str | None = Depends(authorization_header)):
+    with transaction() as cursor:
+        authenticate(cursor, authorization)
+        cursor.execute("DELETE FROM DemoSessions WHERE token_hash=%s", (token_hash(authorization[7:]),))
+
+
 @router.patch("/me/item")
 def use_item(body: Item, authorization: str | None = Depends(authorization_header)):
     with transaction() as cursor:
