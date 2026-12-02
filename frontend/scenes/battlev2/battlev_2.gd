@@ -238,3 +238,10 @@ func _give_rewards() -> Dictionary:
 		print(result.err)
 		return {}
 	return result.data
+	
+	
+func _give_gems() -> void:
+	var result = await GameSession.request("/me/currency", HTTPClient.METHOD_PATCH, {"transaction_type": "currency", "count": 5, "currency_type": "paid"})
+	if not result.ok:
+		print("yeah it blew up")
+		print(result.err)

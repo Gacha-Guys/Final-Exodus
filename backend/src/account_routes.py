@@ -9,6 +9,7 @@ from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
 from .game_store import transaction
 from .session_tokens import authenticate, authorization_header, issue_session, token_hash
+from .leveling import UnitXpGain, Unit, levelUnit
 
 router = APIRouter()
 password_hash = PasswordHash.recommended()
@@ -36,6 +37,17 @@ class Currency(BaseModel):
     currency_type: Literal["free", "paid"] | None = None
     item_id: int | None = None
 
+class Item(BaseModel):
+    unit_id: int = Field(default=1, ge=1, le=10)
+    item_id: int = Field(default=1, ge=1, le=23)
+    item_type: Literal["xp", "atk", "health", "def", "spd"]
+    on_use: int = Field(default=0, ge=0, le=1000)
+    level: int
+    xp: int
+
+class Party(BaseModel):
+    replace_id: int = Field(default=1, ge=1, le=10)
+    challenger_id: int = Field(default=1, ge=1, le=10)
     
 class Registration(Name):
     email: EmailStr
@@ -157,8 +169,50 @@ def update_currency(body: Currency, authorization: str | None = Depends(authoriz
                 (user_id, body.item_id, body.count))
         return profile(cursor, user_id)
 
-@router.delete("/sessions/current", status_code=204)
-def logout(authorization: str | None = Depends(authorization_header)):
+
+@router.patch("/me/item")
+def use_item(body: Item, authorization: str | None = Depends(authorization_header)):
     with transaction() as cursor:
-        authenticate(cursor, authorization)
-        cursor.execute("DELETE FROM DemoSessions WHERE token_hash=%s", (token_hash(authorization[7:]),))
+        user_id = authenticate(cursor, authorization)
+        type_dict = {
+            "health": "healthUp",
+            "atk": 'attackUp',
+            "def": 'defenseUp',
+            "spd": 'speedUp',
+        }
+        ex_dict = {
+            1: UnitXpGain.TOWI,
+            2: UnitXpGain.TOWII,
+            3: UnitXpGain.TOWIII,
+            4: UnitXpGain.TOWIV,
+            5: UnitXpGain.TOWV,
+            6: UnitXpGain.POWI,
+            7: UnitXpGain.POWII,
+            8: UnitXpGain.POWIII,
+            9: UnitXpGain.POWIV,
+            10: UnitXpGain.POWV,
+        }
+        
+        cursor.execute("DELETE FROM I_owned WHERE u_id=%s AND i_id=%s AND count<=1", (user_id, body.item_id,))
+        if cursor.rowcount == 0:
+            cursor.execute("UPDATE I_owned SET count = count - 1 WHERE u_id=%s AND i_id=%s AND count > 1", (user_id, body.item_id))
+            if cursor.rowcount == 0:
+                raise HTTPException(400, "Item not owned")
+        if body.item_type == "xp": 
+            u = Unit(body.unit_id, "", 1, 1, 1, 1, body.level, body.xp, 1)
+            levelUnit(u, ex_dict[body.item_id])
+            cursor.execute("UPDATE C_owned SET exp = %s, level = %s WHERE u_id = %s AND c_id = %s", (u.experience, u.level, user_id, body.unit_id))
+        else:
+            column = type_dict[body.item_type]
+            cursor.execute(f"UPDATE C_owned SET `{column}` = `{column}` + %s WHERE u_id=%s AND c_id=%s", (body.on_use, user_id, body.unit_id))
+            
+        
+
+@router.patch("/me/team")
+def party(body: Party, authorization: str | None = Depends(authorization_header)):
+    with transaction() as cursor:
+        user_id = authenticate(cursor, authorization)
+        cursor.execute("UPDATE C_owned SET in_team = 0 WHERE u_id=%s AND c_id=%s", (user_id, body.replace_id))
+        cursor.execute("UPDATE C_owned SET in_team = 1 WHERE u_id=%s AND c_id=%s", (user_id, body.challenger_id))
+                
+

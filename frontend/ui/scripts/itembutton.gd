@@ -78,6 +78,17 @@ func handle_consume() -> void:
 		to_units.emit()
 
 
+func power_up(u: Dictionary) -> void:
+	var result: Dictionary = await GameSession.request("/me/item", HTTPClient.METHOD_PATCH, {"unit_id": u["id"], "item_id": item_dict["i_id"], "item_type": item_dict["type"], "on_use": item_dict["on_use"], "level": u["level"], "xp": u["exp"]}, true)
+	if not result.ok:
+		print("something went wrong w/ item")
+		print(result)
+		return
+	var refresh = await GameSession.refresh_account()
+	if not refresh.ok:
+		print("item refresh went wrong")
+	# request /me/item, body: item_id, unit_id, type, onUse
+
 func _use_coin_bag() -> void:
 	var result: Dictionary = await GameSession.request("/me/currency", HTTPClient.METHOD_PATCH, {"transaction_type": "currency", "count": item_dict["on_use"], "currency_type": "free", "item_id": item_dict["i_id"]}, true)
 	if not result.ok:
