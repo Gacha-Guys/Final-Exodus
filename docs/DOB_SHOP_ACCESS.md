@@ -1,5 +1,7 @@
 # DOB and Game Pass walkthrough
 
+For a course review, see [reviewer setup and game accounts](GRADER_ACCESS.md) for both database options. The table below describes freshly seeded **local** accounts. The shared Aiven `YoungPlayer` was created with zero earned gems. Shared birthdays and Game Pass purchases persist across reviewers.
+
 Use Godot 4.7.2 and the local FastAPI server with a disposable MySQL database. Start with the [local setup guide](LOCAL_DEMO.md). From `backend/`, run `python demo/seed_walkthrough.py` with the backend virtual environment active. Choose a test password at the prompt. The command creates missing fixtures and preserves existing matches, including their passwords, DOB, balances and inventory.
 
 | Seeded account | Starting state | What to demonstrate |
