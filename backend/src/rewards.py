@@ -30,3 +30,19 @@ def get_rewards():
         
     return rewards
 
+# One-time welcome item for the Game Pass. Item 11 is Health Fruit in the shop catalog.
+GAMEPASS_REWARD_ITEM_ID = 11
+GAMEPASS_REWARD_QUANTITY = 5
+
+
+def grant_gamepass_reward(cursor, user_id):
+    cursor.execute("SELECT name FROM Items WHERE id=%s", (GAMEPASS_REWARD_ITEM_ID,))
+    item = cursor.fetchone()
+    if not item:
+        return None
+    cursor.execute(
+        "INSERT INTO I_owned (u_id, i_id, count) VALUES (%s, %s, %s) "
+        "ON DUPLICATE KEY UPDATE count = count + %s",
+        (user_id, GAMEPASS_REWARD_ITEM_ID, GAMEPASS_REWARD_QUANTITY, GAMEPASS_REWARD_QUANTITY),
+    )
+    return {"id": GAMEPASS_REWARD_ITEM_ID, "name": item["name"], "count": GAMEPASS_REWARD_QUANTITY}

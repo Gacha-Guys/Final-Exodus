@@ -21,11 +21,13 @@ def test_legacy_name_login_and_session_owned_currency(isolated_test_accounts):
     assert client.get("/currency", headers=headers).status_code == 401
 
 
-def test_legacy_signup_without_dob_uses_secure_login(isolated_test_accounts):
+def test_legacy_signup_requires_dob_and_uses_secure_login(isolated_test_accounts):
     client = TestClient(app)
     email = f"compat-{uuid4().hex}@example.com"
     isolated_test_accounts.append(email)
     body = {"name": "Compat-" + uuid4().hex[:12], "email": email, "password": PASSWORD}
+    assert client.post("/signup", json=body).status_code == 422
+    body["dob"] = "2000-01-01"
     response = client.post("/signup", json=body)
     assert response.status_code == 201, response.text
     assert client.post("/sessions", json={"name": body["name"], "password": PASSWORD}).status_code == 200
@@ -59,7 +61,7 @@ def test_duplicate_username_rejected_on_signup_and_rename(isolated_test_accounts
     email = f"duplicate-name-{uuid4().hex}@example.com"
     isolated_test_accounts.append(email)
     for route, field in (("/accounts", "display_name"), ("/signup", "name")):
-        result = client.post(route, json={field: first["display_name"], "email": email, "password": "short"})
+        result = client.post(route, json={field: first["display_name"], "email": email, "password": "short", "dob": "2000-01-01"})
         assert result.status_code == 409, result.text
     login = client.post("/sessions", json={"name": second["display_name"], "password": PASSWORD})
     headers = {"Authorization": "Bearer " + login.json()["access_token"]}
@@ -76,7 +78,7 @@ def test_concurrent_same_username_different_emails(isolated_test_accounts):
     emails = [f"concurrent-name-{uuid4().hex}@example.com" for _ in range(2)]
     isolated_test_accounts.extend(emails)
     def create(email):
-        return TestClient(app).post("/signup", json={"name": name, "email": email, "password": "short"})
+        return TestClient(app).post("/signup", json={"name": name, "email": email, "password": "short", "dob": "2000-01-01"})
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(create, emails))
     assert sorted(result.status_code for result in results) == [201, 409]
@@ -97,7 +99,7 @@ def test_concurrent_rename_and_signup_share_username_lock(isolated_test_accounts
     isolated_test_accounts.append(email)
     actions = [
         lambda: TestClient(app).patch("/me", headers=headers, json={"display_name": name}),
-        lambda: TestClient(app).post("/signup", json={"name": name, "email": email, "password": "short"}),
+        lambda: TestClient(app).post("/signup", json={"name": name, "email": email, "password": "short", "dob": "2000-01-01"}),
     ]
     with ThreadPoolExecutor(2) as pool:
         results = list(pool.map(lambda action: action(), actions))
@@ -120,8 +122,8 @@ def test_google_registration_cannot_take_existing_username(isolated_test_account
     isolated_test_accounts.append(email)
     who = {"subject": uuid4().hex, "email": email, "display_name": body["display_name"]}
     key = verified_flow(client, monkeypatch, who)
-    result = client.post("/auth/google/register", json={**key, "display_name": body["display_name"]})
+    result = client.post("/auth/google/register", json={**key, "display_name": body["display_name"], "dob": "2000-01-01"})
     assert result.status_code == 409, result.text
-    result = client.post("/auth/google/register", json={**key, "display_name": "Google-" + uuid4().hex[:12]})
+    result = client.post("/auth/google/register", json={**key, "display_name": "Google-" + uuid4().hex[:12], "dob": "2000-01-01"})
     assert result.status_code == 200, result.text
     google.flows.clear()

@@ -96,7 +96,7 @@ set_count = 4
 [node name="PaidButton5" parent="PaidShopMargin/PaidShop" unique_id=646380710 instance=ExtResource("8_xcdpw")]
 unique_name_in_owner = true
 layout_mode = 2
-pricetag_text = "Gamepass
+pricetag_text = "Game Pass
 $9.99"
 font_size = 32
 pricetag_margin = 45.0

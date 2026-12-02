@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://dtvoynen3f4l1"]
 
 [ext_resource type="Script" uid="uid://bb82tqvvha8ci" path="res://scenes/account/modular_signup_screen.gd" id="1_46fmx"]
+[ext_resource type="PackedScene" path="res://scenes/account/birth_date_dialog.tscn" id="2_dob"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_yqghj"]
 bg_color = Color(0, 0.42745098, 0.46666667, 1)
@@ -63,11 +64,6 @@ custom_minimum_size = Vector2(0, 33)
 layout_mode = 2
 placeholder_text = "Email"
 
-[node name="DoBInput" type="LineEdit" parent="SignupScreen/Container/Panel/Margin/VBox" unique_id=326228128]
-visible = false
-layout_mode = 2
-placeholder_text = "Month/Day/Year"
-
 [node name="UsernameInput" type="LineEdit" parent="SignupScreen/Container/Panel/Margin/VBox" unique_id=261000023]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 33)
@@ -95,7 +91,7 @@ theme_override_colors/font_hover_color = Color(0, 0.42745098, 0.46666667, 1)
 theme_override_font_sizes/font_size = 25
 theme_override_styles/normal = SubResource("StyleBoxFlat_yqghj")
 theme_override_styles/hover = SubResource("StyleBoxFlat_1ra2f")
-text = "Create Account"
+text = "Next: Date of birth"
 icon_alignment = 1
 
 [node name="LoginButton" type="Button" parent="SignupScreen/Container/Panel/Margin/VBox" unique_id=1597034203]
@@ -121,3 +117,5 @@ layout_mode = 2
 size_flags_horizontal = 8
 size_flags_vertical = 0
 text = "X"
+
+[node name="BirthDateDialog" parent="." instance=ExtResource("2_dob")]

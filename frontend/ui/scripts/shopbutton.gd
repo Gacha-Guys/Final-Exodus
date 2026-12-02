@@ -158,7 +158,7 @@ func _update_pricetag_color() -> void:
 
 
 func _gui_input(event: InputEvent) -> void:
-	if event is InputEventMouseButton:
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		if event.is_pressed():
 			button_texture = paid_pressed if is_paid_shop else free_pressed
 		if event.is_released():
@@ -209,18 +209,25 @@ func _purchase_gem() -> void:
 	popup_transaction_success.emit("Gem", " some Gems!", null)
 
 
+var pass_request_pending := false
+
 func _purchase_gamepass() -> void:
-	if PlayerData.has_gamepass:
+	if PlayerData.has_gamepass or pass_request_pending:
 		return
+	pass_request_pending = true
 	var result: Dictionary = await GameSession.request("/me/currency", HTTPClient.METHOD_PATCH, {"transaction_type": "gamepass", "has_gamepass": true })
 	if not result.ok:
-		print("somethign went wrong w/ gamepass")
+		pass_request_pending = false
+		popup_failure.emit()
 		return
 	var refresh = await GameSession.refresh_account()
+	pass_request_pending = false
 	if not refresh.ok:
-		print("gamepass refresh went wrong")
+		popup_failure.emit()
 		return
-	popup_transaction_success.emit("Logo", " the Gamepass!", null)
+	var reward = result.data.get("gamepass_reward")
+	if reward is Dictionary:
+		popup_transaction_success.emit("Logo", " the Game Pass!\nReward: %d × %s" % [int(reward["count"]), reward["name"]], null)
 		
 func _purchase_item() -> void:
 	var result: Dictionary = await GameSession.request("/me/currency", HTTPClient.METHOD_PATCH, {"transaction_type": "item", "count": count, "price": item_cost, "currency_type": "paid" if premium else "free", "item_id": item_id })

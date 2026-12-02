@@ -1,5 +1,7 @@
 extends Button
 
+signal pull_failed(message: String)
+
 var is_pulling := false
 
 
@@ -112,7 +114,7 @@ func fit_font_size(button: Button, text: String, height_fraction: float) -> void
 func pull(count: int) -> Array:
 	var result: Dictionary = await GameSession.request("/me/summon", HTTPClient.METHOD_POST, {"count": count}, true)
 	if not result.ok:
-		print("pull failed: ", result.error)
+		pull_failed.emit(result.error)
 		return []
 
 	print("Pull x", count, " succeeded, results:")

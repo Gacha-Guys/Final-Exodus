@@ -1,7 +1,10 @@
+from datetime import UTC, datetime
+
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, ConfigDict
 
 from .banner import roll
+from .account_routes import can_access_shop, has_valid_dob, locked_birth_date
 from .game_store import transaction
 from .session_tokens import authenticate, authorization_header
 
@@ -77,6 +80,32 @@ def award_results(cursor, user_id, results): #roll handles duplicate logic now, 
         cursor.executemany("INSERT INTO I_owned (u_id, i_id, count) VALUES (%s, %s, %s) ON DUPLICATE KEY UPDATE count = count + VALUES(count)", item_rows)
 
 
+def spend_summon_gems(cursor, user_id, cost):
+    dob = locked_birth_date(cursor, user_id)
+    today = datetime.now(UTC).date()
+    if not has_valid_dob(dob, today):
+        raise HTTPException(403, "Add your date of birth to summon")
+    cursor.execute(
+        "SELECT Type,count FROM Currency WHERE u_id=%s AND Type IN ('earned_gems','paid') FOR UPDATE",
+        (user_id,),
+    )
+    balances = {row["Type"]: row["count"] for row in cursor.fetchall()}
+    earned = balances.get("earned_gems", 0)
+    paid = balances.get("paid")
+    if earned is None or earned < 0 or paid is None or paid < 0:
+        raise HTTPException(503, "Account balances unavailable")
+    earned_cost = min(cost, earned)
+    paid_cost = cost - earned_cost
+    if paid_cost and not can_access_shop(dob, today):
+        raise HTTPException(409, "Not enough earned gems for this summon")
+    if paid_cost > paid:
+        raise HTTPException(409, "Not enough gems for this summon")
+    for kind, amount in (("earned_gems", earned_cost), ("paid", paid_cost)):
+        if amount:
+            cursor.execute("UPDATE Currency SET count=count-%s WHERE u_id=%s AND Type=%s",
+                           (amount, user_id, kind))
+
+
 @router.post("/me/summon")
 def summon(body: Pull, authorization: str | None = Depends(authorization_header)):
     if body.count not in PULL_COSTS: # protection against people trying to change the count that godot passes
@@ -85,13 +114,7 @@ def summon(body: Pull, authorization: str | None = Depends(authorization_header)
 
     with transaction() as cursor:
         user_id = authenticate(cursor, authorization)
-
-        cursor.execute("SELECT count FROM Currency WHERE u_id=%s AND Type='paid' FOR UPDATE",(user_id,)) # Concurrency control
-        balance = cursor.fetchone()
-        if balance is None or balance["count"] is None:
-            raise HTTPException(503, "Account balances unavailable")
-        if balance["count"] < cost:
-            raise HTTPException(409, "Insufficient Gems")
+        spend_summon_gems(cursor, user_id, cost)
 
         cursor.execute("SELECT c_id FROM C_owned WHERE u_id=%s", (user_id,))
         owned_characters = []
@@ -103,7 +126,6 @@ def summon(body: Pull, authorization: str | None = Depends(authorization_header)
 
         results = roll(body.count, valid_characters, owned_characters)
 
-        cursor.execute("UPDATE Currency SET count = count - %s WHERE u_id=%s AND Type='paid'",(cost, user_id))
         award_results(cursor, user_id, results)
 
         pulls = []

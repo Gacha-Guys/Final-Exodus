@@ -6,6 +6,8 @@
 [ext_resource type="Texture2D" uid="uid://bftvhvxgdxd3t" path="res://assets/gem.png" id="4_kxii8"]
 [ext_resource type="FontFile" uid="uid://djsl8cgms8ku4" path="res://assets/Cinzel-VariableFont_wght.ttf" id="5_v7plh"]
 
+[ext_resource type="Script" path="res://scenes/summon/summon.gd" id="6_wallet"]
+
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_v7plh"]
 texture = ExtResource("1_fcnea")
 
@@ -17,6 +19,18 @@ texture = ExtResource("1_fcnea")
 
 [node name="Summon" type="CanvasLayer" unique_id=1575309106]
 layer = 10
+script = ExtResource("6_wallet")
+
+[node name="Balance" type="Label" parent="."]
+offset_left = 32.0
+offset_top = 1108.0
+offset_right = 688.0
+offset_bottom = 1157.0
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 23
+mouse_filter = 2
 
 [node name="SinglePull" type="Button" parent="." unique_id=1264395341]
 unique_name_in_owner = true
