@@ -1,7 +1,10 @@
 extends CanvasLayer
 
+signal birth_date_requested
+
 
 const AccountSettingsDialog := preload("res://scenes/hub/account_settings_dialog.tscn")
+const BirthDatePicker := preload("res://scenes/account/birth_date_dialog.gd")
 const CSS := preload("res://scenes/story/story_select.tscn")
 
 var account_dialog: ConfirmationDialog
@@ -9,6 +12,7 @@ var username_input: LineEdit
 var account_status: Label
 var sign_out_button: Button
 var account_request_pending := false
+var birthday_view := 0
 
 
 # Called when the node enters the scene tree for the first time.
@@ -16,8 +20,6 @@ func _ready() -> void:
 	$BattleButton.pressed.connect(enter_battle)
 	$SettingsButton.pressed.connect(open_account_settings)
 	%StoryButton.pressed.connect(_open_story_select)
-	if not GameSession.token.is_empty():
-		await PlayerData.getCurrency(PlayerData.user_id)
 
 	
 	
@@ -34,11 +36,45 @@ func open_account_settings() -> void:
 		account_dialog.custom_action.connect(_on_account_action)
 		account_dialog.confirmed.connect(save_username)
 		add_child(account_dialog)
+		account_dialog.visibility_changed.connect(clear_hidden_birthday)
+		account_dialog.get_node("Content/AddBirthDate").pressed.connect(func():
+			account_dialog.hide()
+			birth_date_requested.emit()
+		)
 	if account_request_pending:
 		return
 	username_input.text = GameSession.account.get("display_name", "")
+	account_dialog.get_node("Content/AddBirthDate").visible = GameSession.account.get("needs_dob", false)
 	account_status.text = "Use your new username the next time you sign in with a password."
-	account_dialog.popup_centered()
+	account_dialog.popup_centered_clamped(Vector2i(520, 250), 0.95)
+	show_saved_birthday()
+
+func clear_hidden_birthday() -> void:
+	if not account_dialog.visible:
+		birthday_view += 1
+		account_dialog.get_node("%Birthday").text = ""
+
+func show_saved_birthday() -> void:
+	var label: Label = account_dialog.get_node("%Birthday")
+	if GameSession.account.get("needs_dob", false):
+		label.text = "Date of birth: Not added"
+		return
+	label.text = "Date of birth: Saved"
+	birthday_view += 1
+	var view := birthday_view
+	var generation := GameSession.generation
+	var result: Dictionary = await GameSession.request("/me/dob")
+	if not is_instance_valid(account_dialog) or not account_dialog.visible or view != birthday_view or generation != GameSession.generation:
+		return
+	if not result.ok:
+		label.text = "Birthday saved. Reopen Settings to load the date."
+		return
+	var raw_value = result.data.get("dob")
+	if raw_value is String:
+		var formatted := BirthDatePicker.formatted_date(raw_value)
+		if not formatted.is_empty():
+			label.text = "Date of birth: " + formatted + " (read-only)"
+
 
 func _on_account_action(action: StringName) -> void:
 	if action == &"sign_out":
@@ -49,6 +85,7 @@ func set_account_request_pending(pending: bool) -> void:
 	username_input.editable = not pending
 	account_dialog.get_ok_button().disabled = pending
 	sign_out_button.disabled = pending
+	account_dialog.get_node("Content/AddBirthDate").disabled = pending
 
 func save_username() -> void:
 	if account_request_pending or GameSession.token.is_empty():

@@ -8,7 +8,7 @@ Use **Godot 4.7.2 standard**, GDScript. No .NET SDK or Godot Git plugin is requi
 2. In GitHub Desktop, clone that repository to a normal local folder (not a OneDrive/iCloud/Dropbox synced folder).
 3. Fetch and pull the branch containing this starter. If it is in an open pull request, switch to its branch; after merge, use main.
 4. In Godot, choose Import and select `frontend/project.godot` inside your clone. Do not create a separate new project.
-5. For the original sync test, open `frontend/tests/fixtures/sync_test.tscn` and press F6. F5 runs the team title/account/hub flow on this branch. Username login closes the popup, then Start enters the hub; guest preview remains available. In the normal hub, select Battle to start or resume the saved encounter. Guests are returned to login; Return to hub brings signed-in players back here. Story remains available for its separate storyline. Follow [LOCAL_DEMO.md](LOCAL_DEMO.md) for API setup on default port 8000. On some laptops hold Fn too; the Play button also works.
+5. For the original sync test, open `frontend/tests/fixtures/sync_test.tscn` and press F6. F5 runs the team title/account/hub flow on this branch. Username login closes the popup, then Start enters the hub; guest preview remains available. Settings and Shop reflect the signed-in player's profile. Follow [LOCAL_DEMO.md](LOCAL_DEMO.md) for API setup on default port 8000. On some laptops hold Fn too; the Play button also works.
 6. Confirm all four names appear and the test button counts clicks without errors.
 
 ## Prove everyone's changes sync
@@ -27,6 +27,6 @@ GitHub does not live-sync unsaved edits or gameplay. You save → commit → pus
 
 Commit project.godot, .tscn/.tres scenes/resources, .gd scripts, .uid sidecars, original assets and docs. Ignore generated .godot caches, local settings, secrets and exported builds. A clean import can generate .uid sidecars; include them with their scripts. No large assets are needed for this starter.
 
-## Next connection milestone
+## Connected walkthrough
 
-Run Project opens the team title. Press Start and use the hub’s Battle button to start or resume an encounter. See LOCAL_DEMO.md for reproducible local setup and SHARED_STORAGE.md for the deliberate Aiven profile. Another teammate must still verify their own machine. A shared HTTPS API address is required for remote backend testing; localhost refers to the machine running Godot. The limited demo does not mark the complete Jira stories done.
+Use the [account and Game Pass walkthrough](DOB_SHOP_ACCESS.md) for sign-in, DOB, inventory and persistence. For a story battle, also start the [local calculator](../frontend/python/README.md). Each developer runs the API locally unless the team configures a shared HTTPS endpoint.

@@ -4,7 +4,7 @@ Shared Godot game project for Intro to Software Engineering.
 
 ## Run the team build
 
-Use **Godot 4.7.2 standard** and **Python 3.14** (the verified local version). Follow the [backend guide](backend/README.md) to get the team’s Aiven access and configure private `backend/.env` settings. Aiven hosts the shared database, so this path does not require Docker. From `backend/`:
+Use **Godot 4.7.2 standard** and **Python 3.12 or 3.14**. Follow the [backend guide](backend/README.md) to get the team’s Aiven access and configure private `backend/.env` settings. Aiven hosts the shared database, so this path does not require Docker. From `backend/`:
 
 ```sh
 python3 -m venv .venv
@@ -12,7 +12,7 @@ python3 -m venv .venv
 .venv/bin/python Server.py
 ```
 
-On Windows use `.venv\Scripts\python.exe`. Open `frontend/project.godot` in Godot and press Play. `Server.py` defaults to `.env` and API port **8000**, matching the client. Register with email, username and password, then log in with username/password. Login closes the popup; press **Start** to enter the team hub. Guest Start still opens the hub preview.
+On Windows use `.venv\Scripts\python.exe`. Open `frontend/project.godot` in Godot and press Play. `Server.py` defaults to `.env` and API port **8000**, matching the client. Register with email, username, password and a valid date of birth, then sign in with your username and password. Login closes the popup; press **Start** to enter the team hub. Guest Start still opens the hub preview.
 
 The [shared-storage guide](docs/SHARED_STORAGE.md) covers the reviewed migration and application privileges. Each developer still runs the API locally unless a shared HTTPS API is deployed. Credentials stay server-side.
 
@@ -27,22 +27,18 @@ This creates a separate MySQL 8.4 instance on loopback port 3308 with private ig
 
 For Google login on F5, follow the [local callback setup](docs/AUTHENTICATION.md). Press Start after login; choose Settings in the hub to sign out.
 
-## What's connected
+## What to try
 
-- Riley’s title/account popups, Story/navigation and shop layout; Jason’s hub and shared model/leveling work.
-- Mihai’s Users/Currency model and trigger, username login and duplicate-username signup protection, and preserved gacha prototype.
-- The normal hub’s **Battle** button starts or resumes the saved Gate Sentinel encounter. Tap up to three ally portraits per round. Try Rowan first and Vale about 0.4 seconds later to land a combo. The server saves each squad round and the surviving Sentinel counters once. Story is independent; this fight does not award loot or unlock story progression.
-- Authenticated profiles and protected own-account currency reads. The hub’s Settings dialog lets players change their username or sign out.
-- Argon2 password verifiers and revocable 15-minute JWTs. Optional Google sign-in has separate local configuration.
-
-The shop displays the saved rank and balance and marks purchases unavailable. Combat uses a fixed three-character party; owned-roster selection, reward payouts, authenticated summons/pity and payments are not implemented by this integration. Existing unsupported password formats need owner-verified resets; migration preserves their rows.
+- **Accounts.** Register, sign in and press **Start**. Settings shows the signed-in player's saved birthday and lets them change their username or sign out. Password and Google sign-in both issue revocable 15-minute game sessions.
+- **Shop and summons.** Adults can simulate a Game Pass purchase. The first purchase grants five Health Fruits. Players under 18 can summon with earned gems. Follow the [three-account walkthrough](docs/DOB_SHOP_ACCESS.md) for the returning-player prompt and age checks.
+- **Battles.** Start the [local turn calculator](frontend/python/README.md) and enter a stage through Story. The main API needs that stage and a party of three in MySQL. The local account fixtures cover the shop and inventory.
 
 ## Project layout and verification
 
-- `frontend/`: Godot scenes, assets, scripts and UI regression drivers. See the [maintainer guide](docs/MAINTAINER_GUIDE.md) for where to make changes and how to trace the title-to-battle flow.
+- `frontend/`: Godot scenes, assets, scripts and UI regression drivers. See the [maintainer guide](docs/MAINTAINER_GUIDE.md) for the account and gameplay entry points.
 - `backend/`: supported `src.main:app`, setup/migration tools, preserved tests and new gacha/leveling/auth regressions.
 - `docs/`: [setup](docs/SETUP.md), [walkthrough](docs/LOCAL_DEMO.md), [API contract](docs/DEMO_API.md), [authentication](docs/AUTHENTICATION.md), [testing](docs/TESTING.md), and [shared storage](docs/SHARED_STORAGE.md).
 
-Signup keeps the team’s three visible fields; DOB is optional and hidden. The historical registration module remains testable; it is not an alternate public account database. Original sync-test scene and all four individual team check-ins remain available. Use branches and reviewed PRs; preserve authorship and never put private environment files or generated Godot caches in Git.
+The historical registration module remains testable; it is not an alternate public account database. Original sync-test scene and all four individual team check-ins remain available. Use branches and reviewed PRs; preserve authorship and never put private environment files or generated Godot caches in Git.
 
 See the [backend guide](backend/README.md) for launch and compatibility details. The [historical registration contract](docs/ACCOUNTS.md) and [earlier review proposal and evidence](docs/review/PR_DRAFTS.md) remain available for provenance.

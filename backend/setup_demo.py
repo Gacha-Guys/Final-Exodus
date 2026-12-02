@@ -10,6 +10,13 @@ import pymysql
 DATABASE = "final_exodus_tyler_demo"
 
 
+def prepare_account_inventory(cursor):
+    schema = Path(__file__).parent / "demo/account_inventory.sql"
+    for statement in schema.read_text().split(";"):
+        if statement.strip():
+            cursor.execute(statement)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--admin-env", required=True, type=Path)
@@ -30,11 +37,12 @@ def main():
                              password=private["FINAL_EXODUS_ROOT_PASSWORD"], database=DATABASE) as connection:
             with connection.cursor() as cursor:
                 cursor.execute((Path(__file__).parent / "demo/google_schema.sql").read_text())
-                # Restore the team's three-field signup on older isolated demos.
+                prepare_account_inventory(cursor)
+                # Returning players can fill an existing NULL birthday once.
                 cursor.execute("SELECT IS_NULLABLE FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=%s AND TABLE_NAME='Users' AND COLUMN_NAME='Dob'", (DATABASE,))
                 if cursor.fetchone() == ("NO",):
                     cursor.execute("ALTER TABLE Users MODIFY COLUMN Dob DATE NULL")
-                    connection.commit()
+                connection.commit()
         if not existing.get("FINAL_EXODUS_JWT_SECRET"):
             target.chmod(0o600)
             with target.open("a") as stream:
@@ -65,6 +73,7 @@ def main():
                 if statement.strip():
                     cursor.execute(statement)
             cursor.execute((Path(__file__).parent / "demo/google_schema.sql").read_text())
+            prepare_account_inventory(cursor)
             cursor.execute("CREATE USER 'tyler_demo_api'@'%%' IDENTIFIED BY %s", (password,))
             cursor.execute(f"GRANT SELECT, INSERT, UPDATE, DELETE ON `{DATABASE}`.* TO 'tyler_demo_api'@'%'")
         content = (f"FINAL_EXODUS_DB_HOST=127.0.0.1\nFINAL_EXODUS_DB_PORT={port}\n"

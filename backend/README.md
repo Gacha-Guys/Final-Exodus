@@ -75,7 +75,7 @@ The first command prints the selected database/server and table names without cr
 
 ## 5. Try registration through the API
 
-With the API running, open http://127.0.0.1:8000/docs. Expand **POST /signup**, choose **Try it out**, and supply a disposable test `email`, `name` and `password`. The team form keeps these three fields; DOB is optional and hidden. Passwords must be nonempty and at most 128 characters; trimmed usernames are 1–255 characters. Repeated usernames or emails return 409. Log in through **POST /login** with `name` and `password`, or use Account in Godot. Successful login closes the popup; press **Start** to enter the team hub. Email is not a login alias. Guest Start still opens the hub preview without private account data.
+With the API running, open http://127.0.0.1:8000/docs. Expand **POST /signup**, choose **Try it out**, and supply a disposable test `email`, `name`, `password` and `dob` (YYYY-MM-DD). The game asks for DOB in a separate signup dialog. Passwords must be nonempty and at most 128 characters; trimmed usernames are 1–255 characters. Repeated usernames or emails return 409. Log in through **POST /login** with `name` and `password`, or use Account in Godot. Successful login closes the popup; press **Start** to enter the team hub. Email is not a login alias. Guest Start still opens the hub preview without private account data.
 
 ## 6. View saved player accounts in MySQL Workbench
 
@@ -118,8 +118,6 @@ The Godot API origin must match the port you started. The standard command above
 
 Run [the automated tests](../docs/TESTING.md) before requesting review. The limiter is for a single local worker; shared deployment requires a reviewed proxy/throttle setup. Account/password/age policies are still provisional; DOB does not establish purchase eligibility. Existing unsupported shared password formats need owner-verified resets; no plaintext fallback is enabled.
 
-## Isolated local prototype and optional demo
+## Local walkthrough
 
-For Docker/local MySQL setup, see [LOCAL_DEMO.md](../docs/LOCAL_DEMO.md). Start that API with `Server.py --env-file .env.demo` on the same default port 8000. The shop can read saved balances. The API has no client currency update route.
-
-Run the project from the normal title. Sign in and open Battle from the hub to start or resume an encounter. See [authentication](../docs/AUTHENTICATION.md) for the F5 Google option and matching local callback setup and [API contracts](../docs/DEMO_API.md) for supported routes.
+Follow [local setup](../docs/LOCAL_DEMO.md) to start FastAPI against disposable MySQL. The [three-account walkthrough](../docs/DOB_SHOP_ACCESS.md) covers fixture creation, starting balances, birthday entry, summons and the simulated Game Pass purchase. For combat, run the [local turn calculator](../frontend/python/README.md) alongside the main API and select a populated stage through Story.

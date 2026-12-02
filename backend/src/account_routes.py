@@ -1,13 +1,15 @@
 """Users/Currency account access for the isolated demo."""
-from datetime import date
+from datetime import UTC, date, datetime
+import re
 import secrets
 from typing import Literal
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Response
 from pydantic import BaseModel, ConfigDict, EmailStr, Field, SecretStr, field_validator
 from pwdlib import PasswordHash
 from pwdlib.exceptions import UnknownHashError
 from .game_store import transaction
+from .rewards import grant_gamepass_reward
 from .session_tokens import authenticate, authorization_header, issue_session, token_hash
 
 router = APIRouter()
@@ -37,17 +39,23 @@ class Currency(BaseModel):
     item_id: int | None = None
 
     
-class Registration(Name):
-    email: EmailStr
-    password: SecretStr = Field(min_length=1, max_length=128)
-    dob: date | None = None
+class BirthDate(Body):
+    dob: date
 
-    @field_validator("dob")
+    @field_validator("dob", mode="before")
     @classmethod
     def valid_birth_date(cls, value):
-        if value is not None and not date(1900, 1, 1) <= value <= date.today():
+        if not isinstance(value, str) or not re.fullmatch(r"[0-9]{4}-[0-9]{2}-[0-9]{2}", value):
+            raise ValueError("Enter a birth date as YYYY-MM-DD")
+        birth_date = date.fromisoformat(value)
+        if not date(1900, 1, 1) <= birth_date <= datetime.now(UTC).date():
             raise ValueError("Enter a valid birth date from 1900 through today")
-        return value
+        return birth_date
+
+
+class Registration(Name, BirthDate):
+    email: EmailStr
+    password: SecretStr = Field(min_length=1, max_length=128)
 
 
 class Login(Body):
@@ -73,16 +81,46 @@ def verify_password(cursor, name, password):
     return account["id"]
 
 
-def profile(cursor, user_id):
-    cursor.execute("SELECT id,email,name AS display_name,level,exp AS experience,gamepass FROM Users WHERE id=%s", (user_id,))
+def has_valid_dob(dob: date | None, today: date) -> bool:
+    return isinstance(dob, date) and date(1900, 1, 1) <= dob <= today
+
+
+def can_access_shop(dob: date | None, today: date) -> bool:
+    if not has_valid_dob(dob, today):
+        return False
+    birthday_pending = (today.month, today.day) < (dob.month, dob.day)
+    return today.year - dob.year - birthday_pending >= 18
+
+
+def locked_birth_date(cursor, user_id):
+    cursor.execute("SELECT Dob AS dob FROM Users WHERE id=%s FOR UPDATE", (user_id,))
     account = cursor.fetchone()
     if not account:
         raise HTTPException(401, "Please log in again")
+    return account["dob"]
+
+
+def require_shop_access(cursor, user_id):
+    if not can_access_shop(locked_birth_date(cursor, user_id), datetime.now(UTC).date()):
+        raise HTTPException(403, "Purchases are available to players 18 and older")
+
+
+def profile(cursor, user_id):
+    cursor.execute("SELECT id,email,name AS display_name,level,exp AS experience,gamepass,Dob AS dob FROM Users WHERE id=%s", (user_id,))
+    account = cursor.fetchone()
+    if not account:
+        raise HTTPException(401, "Please log in again")
+    dob = account.pop("dob")
+    account["needs_dob"] = dob is None
+    today = datetime.now(UTC).date()
+    account["can_access_shop"] = can_access_shop(dob, today)
+    account["can_summon"] = has_valid_dob(dob, today)
     cursor.execute("SELECT Type,count FROM Currency WHERE u_id=%s", (user_id,))
     balances = {row["Type"]: row["count"] for row in cursor.fetchall()}
     if any(kind not in balances or balances[kind] is None for kind in ("free", "paid")):
         raise HTTPException(503, "Account balances unavailable")
-    account.update(free_currency=balances["free"], paid_currency=balances["paid"])
+    account.update(free_currency=balances["free"], paid_currency=balances["paid"],
+                   earned_gems=balances.get("earned_gems", 0) or 0)
     account["gamepass"] = bool(account["gamepass"])
     cursor.execute("SELECT I_owned.i_id, I_owned.count, Items.type, Items.on_use, Items.name FROM I_owned INNER JOIN Items ON I_owned.i_id = Items.id WHERE I_owned.u_id=%s", (user_id,))
     account["items"] = cursor.fetchall()
@@ -131,19 +169,67 @@ def update_name(body: Name, authorization: str | None = Depends(authorization_he
         return profile(cursor, user_id)
 
 
+@router.get("/me/dob")
+def read_own_birth_date(response: Response, authorization: str | None = Depends(authorization_header)):
+    with transaction() as cursor:
+        user_id = authenticate(cursor, authorization)
+        cursor.execute("SELECT Dob AS dob FROM Users WHERE id=%s", (user_id,))
+        row = cursor.fetchone()
+        if row is None:
+            raise HTTPException(401, "Please log in again")
+        response.headers["Cache-Control"] = "no-store"
+        return {"dob": row["dob"]}
+
+
+@router.patch("/me/dob")
+def set_missing_birth_date(body: BirthDate, authorization: str | None = Depends(authorization_header)):
+    with transaction() as cursor:
+        user_id = authenticate(cursor, authorization)
+        cursor.execute("UPDATE Users SET Dob=%s WHERE id=%s AND Dob IS NULL", (body.dob, user_id))
+        if cursor.rowcount != 1:
+            raise HTTPException(409, "This account already has a saved date of birth")
+        return profile(cursor, user_id)
+
+
+def redeem_coin_purse(cursor, user_id, item_id):
+    cursor.execute(
+        "SELECT owned.count, item.on_use FROM I_owned AS owned JOIN Items AS item ON item.id=owned.i_id "
+        "WHERE owned.u_id=%s AND owned.i_id=%s AND owned.count>0 AND item.type='coin' FOR UPDATE",
+        (user_id, item_id),
+    )
+    purse = cursor.fetchone()
+    if not purse or not purse["on_use"] or purse["on_use"] < 0:
+        raise HTTPException(400, "No redeemable coin purse")
+    if purse["count"] == 1:
+        cursor.execute("DELETE FROM I_owned WHERE u_id=%s AND i_id=%s", (user_id, item_id))
+    else:
+        cursor.execute("UPDATE I_owned SET count=count-1 WHERE u_id=%s AND i_id=%s", (user_id, item_id))
+    cursor.execute("UPDATE Currency SET count=count+%s WHERE u_id=%s AND Type='free'", (purse["on_use"], user_id))
+    if cursor.rowcount != 1:
+        raise HTTPException(503, "Account balance unavailable")
+
+
 @router.patch("/me/currency")
 def update_currency(body: Currency, authorization: str | None = Depends(authorization_header)):
     with transaction() as cursor:
         user_id = authenticate(cursor, authorization)
+        if body.transaction_type == "currency" and body.currency_type == "free" and body.item_id is not None:
+            redeem_coin_purse(cursor, user_id, body.item_id)
+            return profile(cursor, user_id)
+        require_shop_access(cursor, user_id)
         if body.transaction_type == "gamepass":
-            cursor.execute("UPDATE Users SET gamepass=%s WHERE id=%s", (body.has_gamepass, user_id,))
+            if not body.has_gamepass:
+                raise HTTPException(400, "A purchased Game Pass cannot be removed here")
+            cursor.execute("UPDATE Users SET gamepass=TRUE WHERE id=%s AND COALESCE(gamepass,FALSE)=FALSE", (user_id,))
+            reward = None
+            if cursor.rowcount:
+                reward = grant_gamepass_reward(cursor, user_id)
+                if reward is None:
+                    raise HTTPException(503, "Game Pass reward is unavailable. Try again later.")
+            return {**profile(cursor, user_id), "gamepass_reward": reward}
         elif body.transaction_type == "currency":
             if body.item_id is not None:
-                cursor.execute("DELETE FROM I_owned WHERE u_id=%s AND i_id=%s AND count<=1", (user_id, body.item_id,))
-                if cursor.rowcount == 0:
-                    cursor.execute("UPDATE I_owned SET count = count - 1 WHERE u_id=%s AND i_id=%s AND count > 1", (user_id, body.item_id))
-                    if cursor.rowcount == 0:
-                        raise HTTPException(400, "Item not owned")
+                raise HTTPException(400, "Coin purses grant free coins only")
             cursor.execute("UPDATE Currency SET `count` = `count` + %s WHERE u_id=%s AND `Type`=%s", (body.count, user_id, body.currency_type,))
             if cursor.rowcount == 0:
                 raise HTTPException(404, "Currency record not found")

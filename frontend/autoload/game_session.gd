@@ -7,6 +7,8 @@ var account: Dictionary = {}
 var battle: Dictionary = {}
 var notice := ""
 var generation := 0
+var dob_prompt_shown := false
+var profile_revision := 0
 var api_origin := "http://127.0.0.1:8000"
 
 func _ready() -> void:
@@ -31,6 +33,7 @@ func clear() -> void:
 	account = {}
 	battle = {}
 	generation += 1
+	dob_prompt_shown = false
 	account_changed.emit(account)
 
 func uuid() -> String:
@@ -87,12 +90,21 @@ func request(path: String, method: int = HTTPClient.METHOD_GET, body: Dictionary
 	return {"ok": false, "status": code, "error": message}
 
 func refresh_account() -> Dictionary:
+	var started_generation := generation
+	var started_revision := profile_revision
 	var result: Dictionary = await request("/me")
+	if started_generation != generation or started_revision != profile_revision:
+		return result
 	if result.ok:
 		var data: Variant = result.data
-		if not valid_account(data):
-			return {"ok": false, "status": 0, "error": "Unexpected account response."}
-		account = data
+		if valid_account(data):
+			account = data
+			account_changed.emit(account)
+			return result
+		result = {"ok": false, "status": 0, "error": "Unexpected account response."}
+	if account.get("can_access_shop", false) or account.get("can_summon", false):
+		account["can_access_shop"] = false
+		account["can_summon"] = false
 		account_changed.emit(account)
 	return result
 

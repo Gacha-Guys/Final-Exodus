@@ -4,6 +4,7 @@ signal session_ready(data: Dictionary)
 signal finished
 
 const SignInDialog := preload("res://scenes/account/google_sign_in_dialog.tscn")
+const BirthDateDialog := preload("res://scenes/account/birth_date_dialog.tscn")
 
 var flow: Dictionary = {}
 var running := false
@@ -11,22 +12,23 @@ var registration_ready := false
 var dialog: ConfirmationDialog
 var status: Label
 var name_input: LineEdit
-var dob_input: LineEdit
+var birth_dialog := BirthDateDialog.instantiate()
 
 func _ready() -> void:
 	dialog = SignInDialog.instantiate()
 	add_child(dialog)
 	status = dialog.get_node("Content/Status")
 	name_input = dialog.get_node("Content/Username")
-	dob_input = dialog.get_node("Content/BirthDate")
+	add_child(birth_dialog)
+	birth_dialog.date_chosen.connect(complete_registration)
+	birth_dialog.canceled.connect(return_to_username, CONNECT_DEFERRED)
 	dialog.canceled.connect(cancel)
-	dialog.confirmed.connect(complete_registration)
+	dialog.confirmed.connect(ask_for_birth_date)
 
 func begin() -> void:
 	running = true
 	registration_ready = false
 	name_input.hide()
-	dob_input.hide()
 	dialog.get_ok_button().hide()
 	status.text = "Opening Google sign-in in your browser…"
 	dialog.popup_centered(Vector2i(320, 220))
@@ -84,7 +86,6 @@ func show_registration_form(display_name: String) -> void:
 	status.text = "Google verified your identity. Enter your details to create your game account."
 	name_input.text = display_name
 	name_input.show()
-	dob_input.show()
 	dialog.get_ok_button().show()
 
 func open_browser(url: String) -> Error:
@@ -99,15 +100,29 @@ func valid_start(data: Variant) -> bool:
 func key_for(data: Dictionary) -> Dictionary:
 	return {"flow_id": data.flow_id, "poll_secret": data.poll_secret}
 
-func complete_registration() -> void:
+func ask_for_birth_date() -> void:
+	if not running or not registration_ready or dialog.get_ok_button().disabled:
+		return
+	if name_input.text.strip_edges().is_empty():
+		status.text = "Enter a username to continue."
+		name_input.grab_focus()
+		return
+	dialog.hide()
+	birth_dialog.open_for_signup()
+
+func return_to_username() -> void:
+	dialog.popup_centered(Vector2i(320, 220))
+	name_input.grab_focus()
+
+func complete_registration(birth_date: String) -> void:
 	if not running or not registration_ready or dialog.get_ok_button().disabled:
 		return
 	dialog.get_ok_button().disabled = true
+	dialog.popup_centered(Vector2i(320, 220))
+	status.text = "Creating account…"
 	var body := flow.duplicate()
 	body["display_name"] = name_input.text.strip_edges()
-	var birth_date := dob_input.text.strip_edges()
-	if not birth_date.is_empty():
-		body["dob"] = birth_date
+	body["dob"] = birth_date
 	var result: Dictionary = await GameSession.request("/auth/google/register", HTTPClient.METHOD_POST, body, false)
 	if not running:
 		return

@@ -3,7 +3,14 @@ extends CanvasLayer
 const SUCCESS = preload("res://scenes/shop/transaction_popup.tscn")
 const FAILURE = preload('res://scenes/shop/transaction_failure.tscn')
 
+@onready var pass_price: String = %PaidButton5.pricetag_text
+
+func update_pass_label() -> void:
+	%PaidButton5.pricetag_text = "Game Pass\nOwned" if PlayerData.has_gamepass else pass_price
+
 func _ready() -> void:
+	PlayerData.gamepass_success.connect(update_pass_label)
+	update_pass_label()
 	%Button.pressed.connect(_switch_shop)
 	
 	var paid_dict := {

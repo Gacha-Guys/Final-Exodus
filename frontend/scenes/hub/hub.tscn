@@ -97,6 +97,7 @@ grow_vertical = 2
 stretch_mode = 5
 
 [node name="HBoxContainer" type="HBoxContainer" parent="." unique_id=685817289]
+alignment = 1
 layout_mode = 1
 anchors_preset = 7
 anchor_left = 0.5
@@ -111,6 +112,7 @@ grow_vertical = 0
 theme_override_constants/separation = -3
 
 [node name="ShopButton" parent="HBoxContainer" unique_id=70434992 instance=ExtResource("9_4oyfp")]
+visible = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
 layout_mode = 2
@@ -118,6 +120,7 @@ icon_texture = ExtResource("10_lcd1r")
 text = "Shop"
 
 [node name="SummonButton" parent="HBoxContainer" unique_id=1864429419 instance=ExtResource("9_4oyfp")]
+visible = false
 unique_name_in_owner = true
 custom_minimum_size = Vector2(120, 120)
 layout_mode = 2

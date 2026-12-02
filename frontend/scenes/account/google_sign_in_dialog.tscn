@@ -4,7 +4,7 @@
 title = "Continue with Google"
 initial_position = 2
 size = Vector2i(320, 220)
-ok_button_text = "Create account"
+ok_button_text = "Next: Date of birth"
 dialog_hide_on_ok = false
 
 [node name="Content" type="VBoxContainer" parent="."]
@@ -18,7 +18,3 @@ autowrap_mode = 3
 layout_mode = 2
 placeholder_text = "Username"
 max_length = 64
-
-[node name="BirthDate" type="LineEdit" parent="Content"]
-layout_mode = 2
-placeholder_text = "Birth date (optional, YYYY-MM-DD)"

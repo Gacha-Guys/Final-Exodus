@@ -10,6 +10,8 @@ func _ready() -> void:
 		queue_free()
 	)
 	%SignUpButton.pressed.connect(submit)
+	$BirthDateDialog.date_chosen.connect(create_account)
+	$BirthDateDialog.canceled.connect(%SignUpButton.grab_focus, CONNECT_DEFERRED)
 
 func set_busy(value: bool) -> void:
 	pending = value
@@ -19,7 +21,7 @@ func set_busy(value: bool) -> void:
 		get_node("%" + name).editable = not value
 
 func submit() -> void:
-	if pending:
+	if pending or $BirthDateDialog.visible:
 		return
 	if %PasswordInput.text != %PasswordConfirmation.text:
 		%ErrorMessage.text = "Passwords do not match."
@@ -30,7 +32,13 @@ func submit() -> void:
 	if %PasswordInput.text.is_empty() or %PasswordInput.text.length() > 128:
 		%ErrorMessage.text = "Enter a password (up to 128 characters)."
 		return
-	var body := {"email": %EmailInput.text.strip_edges(), "name": %UsernameInput.text, "password": %PasswordInput.text}
+	%ErrorMessage.text = ""
+	$BirthDateDialog.open_for_signup()
+
+func create_account(birth_date: String) -> void:
+	if pending:
+		return
+	var body := {"email": %EmailInput.text.strip_edges(), "name": %UsernameInput.text, "password": %PasswordInput.text, "dob": birth_date}
 	%PasswordInput.clear()
 	%PasswordConfirmation.clear()
 	set_busy(true)

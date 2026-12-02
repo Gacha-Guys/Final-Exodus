@@ -17,3 +17,12 @@ max_length = 64
 custom_minimum_size = Vector2(440, 60)
 layout_mode = 2
 autowrap_mode = 3
+
+[node name="Birthday" type="Label" parent="Content"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(360, 0)
+autowrap_mode = 3
+
+[node name="AddBirthDate" type="Button" parent="Content"]
+visible = false
+text = "Add date of birth"

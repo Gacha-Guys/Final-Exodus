@@ -65,10 +65,8 @@ func login(name: String, password: String) -> void:
 		return
 	login_succeeded.emit()
 
-func signup(email: String, name: String, password: String, dob: String = "") -> void:
-	var body := {"email": email, "name": name, "password": password}
-	if not dob.is_empty():
-		body["dob"] = dob
+func signup(email: String, name: String, password: String, dob: String) -> void:
+	var body := {"email": email, "name": name, "password": password, "dob": dob}
 	var result: Dictionary = await GameSession.request("/signup", HTTPClient.METHOD_POST, body, false)
 	password = ""
 	if result.ok and result.status == 201:
